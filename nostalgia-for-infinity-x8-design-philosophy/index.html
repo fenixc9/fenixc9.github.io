@@ -1,0 +1,1012 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://fenixc9.github.io/nostalgia-for-infinity-x8-design-philosophy/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="author" content="fenix">
+  <meta name="keywords" content="Web,Rust,Database,Kubernetes,Program">
+  
+    <meta name="description" content="为什么开源加密量化框架 Freqtrade 中最知名的策略之一 NostalgiaForInfinity X8（v18.0.342），会显式把原生止损设为 -99%、把单文件写到 6.7 万行？本文基于源码拆解它的五大设计理念、六个独到之处，以及高胜率背后的真实代价与风险边界。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="放弃硬止损的 6.7 万行量化策略：拆解 NostalgiaForInfinity X8 的理念与独到之处">
+<meta property="og:url" content="https://fenixc9.github.io/nostalgia-for-infinity-x8-design-philosophy/index.html">
+<meta property="og:site_name" content="ByteDrift">
+<meta property="og:description" content="为什么开源加密量化框架 Freqtrade 中最知名的策略之一 NostalgiaForInfinity X8（v18.0.342），会显式把原生止损设为 -99%、把单文件写到 6.7 万行？本文基于源码拆解它的五大设计理念、六个独到之处，以及高胜率背后的真实代价与风险边界。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-07T16:35:00.000Z">
+<meta property="article:modified_time" content="2026-12-07T16:37:12.414Z">
+<meta property="article:author" content="fenix">
+<meta property="article:tag" content="Freqtrade">
+<meta property="article:tag" content="交易策略">
+<meta property="article:tag" content="加密货币">
+<meta property="article:tag" content="量化">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>放弃硬止损的 6.7 万行量化策略：拆解 NostalgiaForInfinity X8 的理念与独到之处 · ByteDrift</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>ByteDrift</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="site-heading ">
+  
+    <p class="eyebrow">技术笔记</p>
+    <h1>放弃硬止损的 6.7 万行量化策略：拆解 NostalgiaForInfinity X8 的理念与独到之处</h1>
+    
+      <div class="reading-meta">
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-08 00:35" pubdate>
+          2026年12月8日
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.3k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          70 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+</div>
+    
+  
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">放弃硬止损的 6.7 万行量化策略：拆解 NostalgiaForInfinity X8 的理念与独到之处</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>打开开源加密量化项目 <a target="_blank" rel="noopener" href="https://github.com/iterativv/NostalgiaForInfinity">NostalgiaForInfinity</a> 的最新主策略文件 <code>NostalgiaForInfinityX8.py</code>（版本 <code>v18.0.342</code>），大多数工程师的第一反应都是震惊：单个 Python 文件高达 <strong>67,733 行</strong>，且在类定义开头就赫然写着 <code>stoploss = -0.99</code>、<code>trailing_stop = False</code>、<code>use_custom_stoploss = False</code>。</p>
+<p>在传统量化教科书里，「不设紧止损」与「巨石单文件」几乎是两个教科书级别的反面教材。但 NostalgiaForInfinity（简称 NFI）却是 <a target="_blank" rel="noopener" href="https://www.freqtrade.io/">Freqtrade</a> 生态中生命力最长、社区关注度最高的开源策略之一，从初代一直演进到 X8。</p>
+<p>它到底在解决什么问题？为什么选择这条看似反直觉的路线？基于 <code>v18.0.342</code> 的实际源码与配置文件，本文把 NFI X8 的底层交易理念、真正独到的工程与风控设计，以及这套架构必须付出的代价一次讲清。</p>
+<span id="more"></span>
+
+<blockquote>
+<p><strong>核验边界说明</strong>：本文对策略机制的描述均以 2026 年 12 月核验的 <code>NostalgiaForInfinityX8.py</code>（<code>v18.0.342</code>）、<code>README.md</code> 与 <code>configs/</code> 实际源码为准；涉及市场适用性与潜在过拟合风险的评价属于基于结构的分析推断，文中会明确区分。</p>
+</blockquote>
+<h2 id="一句话定性：它不是一条策略，而是一套「策略运行时」"><a href="#一句话定性：它不是一条策略，而是一套「策略运行时」" class="headerlink" title="一句话定性：它不是一条策略，而是一套「策略运行时」"></a>一句话定性：它不是一条策略，而是一套「策略运行时」</h2><p>如果用一句话概括 NFI X8 的本质：<strong>它不是一条单一指标驱动的经典交易策略，而是一套面向加密货币高噪声、高波动环境演化出的「多模式信号工厂 + 状态机式降险&#x2F;磨仓风控引擎 + 社区热更新黑名单体系」。</strong></p>
+<p>它的底层交易哲学建立在两个现实判断之上：</p>
+<ol>
+<li><strong>单一信号无法穿越牛熊与震荡</strong>：单边主升浪、插针急跌、宽幅震荡和主流币回调需要完全不同的开平仓逻辑。</li>
+<li><strong>固定硬止损在加密市场极易被反复洗盘打损</strong>：高波动叠加插针，会让常规百分比止损演变成「反复止损失血」。</li>
+</ol>
+<p>因此，NFI X8 走了一条非常极端的路线：用 <strong>40–80 个高流动性稳定币交易对分散风险</strong> + <strong>多周期防接飞刀过滤</strong> + <strong>按入场标签路由的全生命周期仓位管理（De-risk 阶梯降险 + Grinding 独立切片磨仓 + Bad-Trade 退出控制器）</strong>，把交易重心从「追求单笔精准抄底摸顶」转移到「让大多数逆势仓位通过结构化风控与震荡套利活下来，只对真正结构破坏或长期僵尸横盘的头寸认赔」。</p>
+<h2 id="五大核心设计理念"><a href="#五大核心设计理念" class="headerlink" title="五大核心设计理念"></a>五大核心设计理念</h2><h3 id="1-多模式信号组合，用入场标签驱动全生命周期"><a href="#1-多模式信号组合，用入场标签驱动全生命周期" class="headerlink" title="1. 多模式信号组合，用入场标签驱动全生命周期"></a>1. 多模式信号组合，用入场标签驱动全生命周期</h3><p>NFI X8 在同一个策略类里并行维护了 <strong>10 种做多模式与 9 种做空模式</strong>，通过数字入场标签（<code>enter_tag</code>）加以区分：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>做多标签</th>
+<th>做空标签</th>
+<th>定位与典型特征（据源码标签与参数体系）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Normal</code></td>
+<td><code>1</code>–<code>13</code></td>
+<td><code>501</code>–<code>506</code></td>
+<td>基准波段信号，多周期条件共振进场</td>
+</tr>
+<tr>
+<td><code>Pump</code></td>
+<td><code>21</code>–<code>26</code></td>
+<td><code>521</code>–<code>526</code></td>
+<td>高波动拉升或剧烈异动行情</td>
+</tr>
+<tr>
+<td><code>Quick</code></td>
+<td><code>41</code>–<code>53</code></td>
+<td><code>541</code>–<code>550</code></td>
+<td>偏短周期的快速进出</td>
+</tr>
+<tr>
+<td><code>Rebuy</code></td>
+<td><code>61</code>–<code>68</code></td>
+<td><code>561</code>–<code>563</code></td>
+<td>低首仓（System v4 默认 <code>0.25x</code>）+ 浮亏分档补仓（4 档 <code>-8%</code> 至 <code>-20%</code>）</td>
+</tr>
+<tr>
+<td><code>High Profit</code></td>
+<td><code>81</code>–<code>82</code></td>
+<td><code>581</code>–<code>582</code></td>
+<td>目标收益空间更高的波段信号</td>
+</tr>
+<tr>
+<td><code>Rapid</code></td>
+<td><code>101</code>–<code>110</code></td>
+<td><code>601</code>–<code>610</code></td>
+<td>短线快速捕获</td>
+</tr>
+<tr>
+<td><code>Grind</code></td>
+<td><code>120</code></td>
+<td><code>620</code></td>
+<td>仅限 50 个主流币名单的独立磨仓模式，最多占 1 个槽位</td>
+</tr>
+<tr>
+<td><code>BTC</code></td>
+<td><code>121</code></td>
+<td>—</td>
+<td>仅面向 BTC 的专用模式（默认关闭）</td>
+</tr>
+<tr>
+<td><code>Top Coins</code></td>
+<td><code>141</code>–<code>145</code></td>
+<td><code>641</code>–<code>642</code></td>
+<td>仅面向 55 个主流大市值币白名单的回调捕获</td>
+</tr>
+<tr>
+<td><code>Scalp</code></td>
+<td><code>161</code>–<code>174</code></td>
+<td><code>661</code>–<code>671</code></td>
+<td>要求预留空闲槽位（<code>min_free_slots_scalp_mode = 1</code>），止盈回撤容忍更紧</td>
+</tr>
+</tbody></table>
+<p>有两个值得注意的细节：</p>
+<ul>
+<li><strong>标签是路由键，而非纯统计字段</strong>：一笔交易成交时打上的 <code>enter_tag</code>，会贯穿着它的整个生命周期——直接决定首仓保证金比例（<code>custom_stake_amount</code>）、合约杠杆（<code>leverage</code>）、下单前风控拦截（<code>confirm_trade_entry</code>）、持仓加减仓分支（<code>adjust_trade_position</code>）和离场逻辑（<code>custom_exit</code>）。</li>
+<li><strong>多空信号高度不对称</strong>：在 <code>v18.0.342</code> 默认配置中，开启的做多信号约 <strong>28 条</strong>，而做空信号仅 <strong>5 条</strong>（<code>501 / 502 / 542 / 562 / 605</code>）。这体现出作者对加密市场「现货天然向上偏斜、做空轧空风险非对称」的克制态度。</li>
+</ul>
+<h3 id="2-「5m-执行-多周期过滤-BTC-联动」的防御性入场"><a href="#2-「5m-执行-多周期过滤-BTC-联动」的防御性入场" class="headerlink" title="2. 「5m 执行 + 多周期过滤 + BTC 联动」的防御性入场"></a>2. 「5m 执行 + 多周期过滤 + BTC 联动」的防御性入场</h3><p>NFI 锁定 <code>5m</code> 为主周期（预热 <code>startup_candle_count = 800</code>），同时对齐 <code>15m / 1h / 4h / 1d</code> 四个高周期指标，并并入 <code>BTC</code> 的 <code>4h</code> 指标以及上一根已收盘 <code>BTC 5m</code> K 线的涨跌幅（<code>btc_roc_1_5m</code>，源码称作 BTC Cascade Guard）。</p>
+<p>更有意思的是它「先防雷、再找买点」的写法。在 <code>populate_indicators()</code> 中，策略内置了 <strong>20 条做多全局保护</strong>（<code>protections_long_global</code>）与 <strong>8 条做空全局保护</strong>（<code>protections_short_global</code>），用 <code>RSI_3</code>、<code>STOCHRSIk</code>、<code>AROONU</code>、<code>CMF_20</code>、<code>ROC_9</code> 的跨周期组合，集中封杀「多周期同步崩盘接飞刀」「大周期高位过热追多」「极端超跌后追空」等高危区。</p>
+<p>同时，策略并没有把所有高成交量币对一视同仁：<code>Top Coins</code>（55 币）与 <code>Grind Mode</code>（50 币）通过硬编码主流币白名单，将高持仓容忍度限定在共识与流动性更强的标的范围之内。</p>
+<h3 id="3-反传统止损观：三层递进的-System-v4-风控状态机"><a href="#3-反传统止损观：三层递进的-System-v4-风控状态机" class="headerlink" title="3. 反传统止损观：三层递进的 System v4 风控状态机"></a>3. 反传统止损观：三层递进的 System v4 风控状态机</h3><p>Freqtrade 的常规策略通常依赖 <code>stoploss</code>、<code>trailing_stop</code> 或 <code>populate_exit_trend()</code> 决定离场。NFI X8 则把 <code>populate_exit_trend()</code> 的退出列全部置 <code>0</code>，关闭原生止损，将全部生死决策收口到 <code>adjust_trade_position()</code> 与 <code>custom_exit()</code> 两个回调中。</p>
+<p>在 <code>v18.0.342</code> 默认启用的 <strong>System v4</strong> 下，一笔交易的生命周期流转如下：</p>
+<div class="code-wrapper"><pre><code class="hljs text">首仓成交（写入 system_version = system_v4）
+  ├── 走势顺向盈利（首仓口径总盈利 &gt;= 0.5% 或命中卖点）
+  │     └── 记入 target_profit_cache ──&gt; 四路卖点 + 分级动态回撤移动止盈
+  │
+  └── 走势逆向浮亏
+        ├── 第一层：De-risk 阶梯降险
+        │     ├── 现货 -12% / -18% / -20%（合约 -35% / -54% / -60%）分批砍掉首仓 20% / 30% / 50%
+        │     └── 合约逼近强平价 5% 距离内 ──&gt; 强制触发 derisk_level_3
+        │
+        ├── 第二层：Grinding 1-5 独立切片磨仓
+        │     ├── 在总敞口上限内小额分档加仓（每笔按订单 ID 独立追踪）
+        │     ├── 切片反弹达标（+2.5% ~ +6%）且超买 ──&gt; 仅平该切片，已实现利润冲抵母仓浮亏
+        │     └── 切片自身继续逆向 -22% ──&gt; 触发该切片独立 grind_derisk 止损
+        │
+        └── 第三层：Bad-Trade Controller（坏交易退出控制器）
+              ├── 结构破坏退出：日线 EMA50/200 逆向偏离 &gt;= 35% 且相对首仓逆向 &gt;= 25% ──&gt; 整笔认赔
+              └── 僵尸仓退出：持仓 &gt;= 100 天、14 日日均波幅 &lt; 7% 且逆向 &gt;= 10% ──&gt; 主动放弃释放槽位</code></pre></div>
+
+<p>可以看到，NFI 并不是「死扛不止损」，而是把传统一次性全平的止损拆成了三层：</p>
+<ol>
+<li><strong>先用 De-risk 阶梯降险削峰</strong>：在浮亏扩大时分步削减母仓敞口（<code>20% / 30% / 50%</code>），合约模式下还加入了强平距离 <code>5%</code> 的硬保护线。</li>
+<li><strong>再用 Grinding 切片磨仓修复总账</strong>：利用加密资产下跌途中的剧烈反弹，反复做小额子仓的高抛低吸。</li>
+<li><strong>最后用 Bad-Trade Controller 兜底认赔</strong>：专门封堵磨仓策略最害怕的两种死局——趋势彻底崩坏（日线 EMA50 与 EMA200 严重背离）和长期低波幅阴跌死耗（持仓满 100 天且波幅枯竭）。</li>
+</ol>
+<p>源码里还藏着两个极具实证味道的可选风控开关（v4 默认关闭，但保留了详细的多年回测注释）：</p>
+<ul>
+<li><strong><code>De-risk Hold</code></strong>：当标的日线动量尚未破坏（例如多单 <code>ROC_9_1d &gt; -10%</code>）时暂缓割肉降险。源码注释记录了作者在 7 年回测中的取舍：该规则在 2024-04-05 的 DOGE 回调中成功避免误砍并收回利润，同时在 2020-03-13「黑色星期四」ADA 暴跌（日线 ROC 跌至 <code>-52%</code>）中正常放行降险；注释还明确指出，此前测试过的 15m&#x2F;1h 快指标之所以被否决，是因为暴跌时快指标超卖反而误判得最厉害。</li>
+<li><strong><code>Capitulation Add Gate</code></strong>：当 4h <code>MFI_14</code> 进入恐慌抛售区（多单 <code>&lt; 30</code>，空单 <code>&gt; 70</code>）时禁止磨仓加仓。源码注释统计，6 年按切片复盘的数据显示，恐慌区加仓整体净亏，有序回调区加仓大幅盈利，且恐慌区正是导致极端连续加仓（曾出现 INJ 连续 58 次加仓、仓位膨胀至 28 倍）的元凶。</li>
+</ul>
+<h3 id="4-四路动态止盈-利润峰值追踪缓存"><a href="#4-四路动态止盈-利润峰值追踪缓存" class="headerlink" title="4. 四路动态止盈 + 利润峰值追踪缓存"></a>4. 四路动态止盈 + 利润峰值追踪缓存</h3><p>盈利端同样摒弃了简单的固定 ROI 表，采用<strong>首仓基准盈利分级 + 四路卖点 + 峰值回撤追踪</strong>：</p>
+<ul>
+<li><strong>四路卖点</strong>：常规退出信号（<code>exit_signals</code>）、以 <code>EMA200</code> 上下区分严格程度的阶梯 RSI 走弱卖点（<code>exit_main</code>，浮盈越高、容忍 RSI 走弱的门槛越低）、超买极值卖点（<code>exit_williams_r</code>，组合 <code>STOCHRSIk</code>、<code>WILLR_480</code> 与 4h <code>AROONU</code>），以及大周期下行压制下的反弹快跑卖点（<code>exit_dec</code>，当 5m&#x2F;1h&#x2F;4h <code>SMA_200</code> 同步向下倾斜时，逢短线反弹立刻落袋）。</li>
+<li><strong>利润最大化缓存（<code>target_profit_cache</code>）</strong>：一旦首仓口径总盈利率达到 <code>0.5%</code> 或命中退出条件，系统先将峰值利润写入缓存并随价格走高持续抬升；随后按盈利档位动态放宽或收紧回撤离场线（普通模式允许从峰值回撤 <code>2.0%</code> 至 <code>7.5%</code>，<code>Scalp</code> 模式收紧至 <code>0.8%</code> 至 <code>2.5%</code>），本质上实现了一套条件感知的定制化移动止盈。</li>
+</ul>
+<h3 id="5-把「标的风控」外置为持续运维的安全补丁流"><a href="#5-把「标的风控」外置为持续运维的安全补丁流" class="headerlink" title="5. 把「标的风控」外置为持续运维的安全补丁流"></a>5. 把「标的风控」外置为持续运维的安全补丁流</h3><p>NFI 非常清醒地承认：<strong>只看 K 线的技术指标永远不可能读懂交易所基本面事件</strong>。因此项目维护了覆盖 Binance、OKX、Bybit、Bitget、Gate、KuCoin、Kraken、Hyperliquid 等 12 家交易所的黑名单（<code>configs/blacklist-*.json</code>），并在 Docker Compose 中配套 <code>nfi-updater</code> 边车容器——<strong>每 60 秒用 HTTP ETag 轮询黑名单变更并热重启生效</strong>。</p>
+<p>翻开 <code>configs/blacklist-binance.json</code> 顶部的注释，能看到大量极具现场感的实盘事故记录：</p>
+<ul>
+<li><strong>代币化股票拆股假暴跌</strong>：<code>KIOXIA</code> 在 2026-09-29 发生 1 拆 3，一根 5m K 线从 <code>343.47</code> 直接跳到 <code>111.81</code>（<code>-67%</code>）。指标无法分辨公司拆股，把它当成史诗级恐慌抄底，Bitget 机器人直接用信号 <code>44</code> 买了进去。</li>
+<li><strong>杠杆 ETF &#x2F; RWA 产品的隐性叠加杠杆</strong>：部分交易所对 <code>SOXL</code>、<code>TQQQ</code>、<code>NVDL</code> 等 2x&#x2F;3x 杠杆金融产品只标类别、不标倍数；一旦在 3x 合约账户里触发开仓，实际杠杆会悄无声息变成 <strong>9x</strong>。</li>
+<li><strong>退市前兆与薄盘僵尸币</strong>：币安 <code>Monitoring Tag</code>（如 <code>BICO</code>、<code>CVC</code>）往往领先于批量下架，加上日成交额仅几十万美元的流动性枯竭币种，全部通过社区人工审计提前拉黑。</li>
+</ul>
+<h2 id="六个最具辨识度的独到之处"><a href="#六个最具辨识度的独到之处" class="headerlink" title="六个最具辨识度的独到之处"></a>六个最具辨识度的独到之处</h2><p>把 NFI X8 放到整个开源量化生态里横向对比，真正让它脱颖而出的并非某几个神秘的技术指标，而是以下六个工程与资金管理设计：</p>
+<h3 id="1-Grinding-不是传统马丁：从「赌全仓回本」变成「子仓独立切片套利」"><a href="#1-Grinding-不是传统马丁：从「赌全仓回本」变成「子仓独立切片套利」" class="headerlink" title="1. Grinding 不是传统马丁：从「赌全仓回本」变成「子仓独立切片套利」"></a>1. Grinding 不是传统马丁：从「赌全仓回本」变成「子仓独立切片套利」</h3><p>很多初学者一看到「浮亏加仓」，就会把 NFI 的 Grinding 等同于传统的马丁策略（Martingale）——即每次亏损后加倍下注，赌一次反弹就把前面所有亏损一次性捞回来，但一旦遇到单边趋势就会因为资金需求指数增长而爆仓。</p>
+<p>但在 System v4 的源码里，Grinding 与传统马丁有本质区别：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>传统马丁（Martingale）</th>
+<th>NFI X8 System v4 Grinding</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>加仓仓位</td>
+<td>指数倍增（<code>1, 2, 4, 8...</code>）</td>
+<td>5 条独立通道，小额温和阶梯（如 <code>0.20×5</code>、<code>0.05..0.09</code>），受总敞口上限约束</td>
+</tr>
+<tr>
+<td>止盈方式</td>
+<td>绑定整仓均价，必须等全仓翻正</td>
+<td><strong>切片独立记账与独立止盈</strong>（按订单 ID 追踪），反弹 <code>+2.5%~+6%</code> 且超买时只平该切片，已实现利润归入整笔总账</td>
+</tr>
+<tr>
+<td>切片止损</td>
+<td>通常不止损，死扛到底</td>
+<td>每个切片自带独立 <code>-22%</code> 的 <code>grind_derisk</code> 止损线，母仓另有 De-risk 阶梯与 Bad-Trade 控制器</td>
+</tr>
+<tr>
+<td>阶梯间距</td>
+<td>常靠经验等距拍脑袋</td>
+<td>基于历史深度校准：源码注释指出 2021 行情中 <code>-6%..-10%</code> 浅梯级仅跌 34% 就打光弹药且拉不动均价，v4 将 <code>grind_1</code> 拉宽至 <code>-18%..-22%</code>，覆盖到 67% 深度</td>
+</tr>
+</tbody></table>
+<h3 id="2-全生命周期合并总账（calc-total-profit）"><a href="#2-全生命周期合并总账（calc-total-profit）" class="headerlink" title="2. 全生命周期合并总账（calc_total_profit）"></a>2. 全生命周期合并总账（<code>calc_total_profit</code>）</h3><p>在 Freqtrade 框架里，默认的 <code>current_profit</code> 只反映<strong>当前剩余未平仓部分</strong>的浮盈浮亏。一旦一笔交易经历过 De-risk 部分砍仓，又经历过多次 Grinding 切片高抛低吸，只看残余仓位的浮盈会带来严重的会计失真。</p>
+<p>NFI 自建了 <code>calc_total_profit()</code>，遍历整笔交易的全部历史成交 <code>entries</code> 与 <code>exits</code>，逐笔扣除开平仓手续费并计入合约资金费率（<code>funding_fees</code>），同时输出四个口径：</p>
+<ul>
+<li><code>profit_stake</code>：整笔交易累计绝对净盈亏；</li>
+<li><code>profit_ratio</code>：相对累计总投入成本的收益率；</li>
+<li><code>profit_current_stake_ratio</code>：相对当前剩余仓位的收益率；</li>
+<li><code>profit_init_ratio</code>：相对<strong>首仓名义本金</strong>的收益率。</li>
+</ul>
+<p>所有主止盈、利润峰值缓存与放弃止损，全部建立在合并总账之上——既不会因为切片赚够了钱却盯着母仓浮亏死拿，也不会因为前期砍仓巨亏、残仓小幅反弹就误以为自己赚了钱。</p>
+<h3 id="3-单笔交易级「版本冻结」（Per-Trade-System-Versioning）"><a href="#3-单笔交易级「版本冻结」（Per-Trade-System-Versioning）" class="headerlink" title="3. 单笔交易级「版本冻结」（Per-Trade System Versioning）"></a>3. 单笔交易级「版本冻结」（Per-Trade System Versioning）</h3><p>这是实盘工程里极少见却极实用的巧思。普通策略一旦更新代码，新参数和新风控逻辑会立刻强行作用在所有尚未平仓的老订单上，轻则行为错乱，重则触发异常止损。</p>
+<p>NFI 在 <code>order_filled()</code> 回调里，会在<strong>首仓成交的那一刻</strong>把当前体系版本号写入 Freqtrade 的持久化自定义字段：<code>trade.set_custom_data(key=&quot;system_version&quot;, value=&quot;system_v4&quot;)</code>。后续无论是 <code>custom_exit()</code> 还是 <code>adjust_trade_position()</code>，都严格按该笔交易出生时冻结的版本号分流（<code>v2</code> &#x2F; <code>v3</code> &#x2F; <code>v3_1</code> &#x2F; <code>v3_2</code> &#x2F; <code>v4</code> 并存）。</p>
+<p>结果是：<strong>实盘升级策略文件时，老仓按旧协议平滑收尾，新仓立刻切入新架构（如 v4 Bad-Trade Controller）</strong>，大幅降低了长期运行机器人热更新的运维风险。</p>
+<h3 id="4-先降险压缩敞口-强平防护-残单自愈的闭环风控"><a href="#4-先降险压缩敞口-强平防护-残单自愈的闭环风控" class="headerlink" title="4. 先降险压缩敞口 + 强平防护 + 残单自愈的闭环风控"></a>4. 先降险压缩敞口 + 强平防护 + 残单自愈的闭环风控</h3><p>多数策略把「减仓止损」和「逢低加仓」看作互不相容的两派；NFI v4 则把二者耦合成「先收后放」的闭环：浮亏扩大先走 <code>derisk_level_1/2/3</code> 把母仓大敞口压小，再以严格受限的额度用小切片在低位赚震荡差价。合约模式下还同时配了「强平价 5% 内强制触发 Level 3 降险」与「极小敞口下的 <code>grind_5_liquidation_rescue</code> 救援」双机制。</p>
+<p>更细微的实盘考虑体现在部分成交恢复上：如果交易所对某次降险或切片止盈只成交了一部分（<code>partial_exit.safe_remaining &gt; 0</code>），<code>adjust_trade_position()</code> 会在下一轮循环优先自动补发剩余减仓量，避免仓位卡在半成品风控状态。</p>
+<h3 id="5-面向实盘的细节打磨与人机协同"><a href="#5-面向实盘的细节打磨与人机协同" class="headerlink" title="5. 面向实盘的细节打磨与人机协同"></a>5. 面向实盘的细节打磨与人机协同</h3><ul>
+<li><strong><code>hold-trades.json</code> 人工接管</strong>：交易员可以按 <code>trade_id</code> 或 <code>pair</code> 指定最低止盈目标，策略在未达标前自动拦截常规卖出（同时保留 <code>force_sell</code> 最高权限），实现半自动人机协同。</li>
+<li><strong>不利滑点拦截</strong>：通用分支在 <code>confirm_trade_entry()</code> 中检查拟下单价与最近 5m 收盘价的偏差，不利方向偏离达到或超过 <code>2%</code>（<code>max_slippage = 0.02</code>）直接拒单，防止跳空追高或插针杀低。</li>
+<li><strong>小资金 <code>min_stake</code> 自适应</strong>：<code>scale_stakes_for_min_stake()</code> 会在单档磨仓金额低于交易所最小下单额时自动按比例缩放，防止磨仓逻辑静默失效。</li>
+<li><strong>巨石代码的极致性能优化</strong>：面对 6.7 万行代码与上百个跨周期指标，源码广泛采用 NumPy 零拷贝视图（<code>to_numpy(copy=False)</code>）、公共布尔掩码复用、回测利润快照缓存（<code>cache_backtest_profit_snapshot</code>）与 <code>load_candles()</code> 延迟行提取，尽量压低每轮循环的 CPU 开销。</li>
+</ul>
+<h3 id="6-社区联防的-60-秒黑名单热更新"><a href="#6-社区联防的-60-秒黑名单热更新" class="headerlink" title="6. 社区联防的 60 秒黑名单热更新"></a>6. 社区联防的 60 秒黑名单热更新</h3><p>将「非技术面黑天鹅」剥离出指标体系，交由全球社区按交易所维护黑名单，再通过每 60 秒一次的 HTTP ETag 轮询实时下发，本质上是把加密交易里的退市、拆股、假流动性、杠杆 ETF 伪装当成需要热修的 CVE 安全漏洞来治理。这种生态级运维能力，是单打独斗的个人策略很难复制的护城河。</p>
+<h2 id="代价、局限与风险边界"><a href="#代价、局限与风险边界" class="headerlink" title="代价、局限与风险边界"></a>代价、局限与风险边界</h2><p>没有任何量化策略能免费获得高胜率，NFI X8 的设计取舍同样伴随着清晰的代价：</p>
+<ol>
+<li><strong>极高的代码复杂度与技术债（已验证事实）</strong>：单文件 67,733 行、多代系统分支（v1–v4）并存、数百个可调参数。项目仓库内自带的架构评审文档（<code>docs/nostalgia-for-infinity-x8-architecture.md</code>）也直言其存在巨石结构、逻辑重复、配置复杂以及自动化单测覆盖困难等严重技术债，外部开发者很难穷尽所有状态组合。</li>
+<li><strong>历史行情过拟合隐忧（结构推断）</strong>：大量精细的跨周期阈值、保护条件与分档比例，都是针对 2020–2025 多年历史行情与实盘踩坑反复打补丁的结果。一旦加密市场的波动率结构或资金费率体制发生切换，局部精细规则可能失效。</li>
+<li><strong>高胜率与「低已实现回撤」的统计错觉（结构分析）</strong>：由于策略用 De-risk、Grinding 和长达数十乃至上百天的持仓耐心替代了传统紧止损，最终平仓胜率往往非常漂亮；但仅看已实现盈亏口径的回撤，会掩盖持仓期间的深度浮亏、保证金占用和漫长的资金机会成本。</li>
+<li><strong>对资金量、币池与杠杆的隐性门槛（已验证 + 推断）</strong>：官方建议配置 <code>6–12</code> 个并发槽位与 <code>40–80</code> 个高流动性稳定币交易对。如果账户本金过小，<code>scale_stakes_for_min_stake</code> 被动放大单档磨仓金额，会反过来破坏原本温和的仓位梯度；而在高杠杆合约下，极端流动性真空和插针仍会带来穿仓与严重滑点风险。</li>
+<li><strong>部分文档滞后且与源码存在冲突（已验证事实）</strong>：例如仓库中部分自动生成的文档将 De-risk 误述为「保护利润」、将 Rebuy 开头写成「浮盈加仓」，而 <code>v18.0.342</code> 源码中两者均以负盈亏阈值触发（De-risk 为浮亏阶梯减仓，Rebuy 为浮亏补仓）。真正研究或调参时，务必以运行版本的 <code>.py</code> 源码为准。</li>
+<li><strong>内部模式命名容易引发直觉误解（已验证事实）</strong>：行业语境下的剥头皮（Scalping）通常指秒级至分钟级、靠微薄价差和高频周转盈利的交易风格；但 NFI 内部的 <code>Scalp</code> 模式仍运行在 5m 级别且接入完整磨仓与多日持仓逻辑，只是预留槽位与止盈回撤控制更紧。</li>
+</ol>
+<h2 id="结语"><a href="#结语" class="headerlink" title="结语"></a>结语</h2><p>如果把量化策略粗略分为「靠预测胜率&#x2F;赔率吃饭的信号派」和「靠仓位工程与风控闭环吃饭的系统派」，NostalgiaForInfinity X8 无疑把后者推到了开源加密策略的极致。</p>
+<p>即使你并不打算直接拿去实盘跑，它的几个工程思路也非常值得借鉴：<strong>用标签贯穿开平仓路由、用合并总账取代单看残仓浮盈、用单笔交易版本冻结支撑热升级、用切片独立止盈改造传统马丁，以及把标的雷区当成实时安全补丁来运维</strong>。理解了这几件事，也就真正看懂了这 6.7 万行代码为什么会长成今天的样子。</p>
+<h2 id="参考来源"><a href="#参考来源" class="headerlink" title="参考来源"></a>参考来源</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/iterativv/NostalgiaForInfinity">NostalgiaForInfinity GitHub 仓库</a>（核验对象：<code>NostalgiaForInfinityX8.py</code> <code>v18.0.342</code>、<code>README.md</code>、<code>configs/blacklist-binance.json</code>、<code>docs/nostalgia-for-infinity-x8-architecture.md</code>）</li>
+<li><a target="_blank" rel="noopener" href="https://iterativv.github.io/NostalgiaForInfinity/">NostalgiaForInfinity 官方文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freqtrade.io/">Freqtrade 官方文档</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E5%8C%BA%E5%9D%97%E9%93%BE/" class="category-chain-item">区块链</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E5%8A%A0%E5%AF%86%E8%B4%A7%E5%B8%81/" class="print-no-link">#加密货币</a>
+      
+        <a href="/tags/%E9%87%8F%E5%8C%96/" class="print-no-link">#量化</a>
+      
+        <a href="/tags/Freqtrade/" class="print-no-link">#Freqtrade</a>
+      
+        <a href="/tags/%E4%BA%A4%E6%98%93%E7%AD%96%E7%95%A5/" class="print-no-link">#交易策略</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>放弃硬止损的 6.7 万行量化策略：拆解 NostalgiaForInfinity X8 的理念与独到之处</div>
+      <div>https://fenixc9.github.io/nostalgia-for-infinity-x8-design-philosophy/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>fenix</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月8日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-cc-nc"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-cc-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/black-scholes-equation-explained/" title="不预测涨跌也能给期权定价：图解 Black-Scholes 方程">
+                        <span class="hidden-mobile">不预测涨跌也能给期权定价：图解 Black-Scholes 方程</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
