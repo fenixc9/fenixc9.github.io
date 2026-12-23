@@ -1,0 +1,1040 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://fenixc9.github.io/llm-ttft-latency-troubleshooting/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="author" content="fenix">
+  <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
+  
+    <meta name="description" content="从 TTFT 的耗时拆分出发，按网关路由、请求排队、Prefill 计算、KV Cache 压力和 GPU 基础设施五层梳理首字延迟飙升的排查路径与判别指标。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="大模型推理系统 TTFT 变慢怎么排查">
+<meta property="og:url" content="https://fenixc9.github.io/llm-ttft-latency-troubleshooting/index.html">
+<meta property="og:site_name" content="ByteDrift">
+<meta property="og:description" content="从 TTFT 的耗时拆分出发，按网关路由、请求排队、Prefill 计算、KV Cache 压力和 GPU 基础设施五层梳理首字延迟飙升的排查路径与判别指标。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-23T10:05:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T10:01:49.329Z">
+<meta property="article:author" content="fenix">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="vLLM">
+<meta property="article:tag" content="可观测性">
+<meta property="article:tag" content="性能排障">
+<meta property="article:tag" content="推理系统">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>大模型推理系统 TTFT 变慢怎么排查 · ByteDrift</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+</head>
+
+
+<body>
+  
+
+  <header>
+    <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>ByteDrift</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="site-heading ">
+  
+    <p class="eyebrow">技术笔记</p>
+    <h1>大模型推理系统 TTFT 变慢怎么排查</h1>
+    
+      <div class="reading-meta">
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-23 18:05" pubdate>
+          2026年12月23日
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          38 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+</div>
+    
+  
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">大模型推理系统 TTFT 变慢怎么排查</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>线上大模型服务出现“首字很慢”，排查时最容易犯的错是一上来就盯着模型本身或盲目加卡。TTFT（Time To First Token）是请求从进入网关到收到第一个生成 Token 的端到端时间，中间经过网关路由、请求队列、调度器、Prefill 计算和底层 GPU 硬件，任何一层出问题都会在监控里表现为同一条 TTFT 飙升曲线。</p>
+<p>高效排查的关键，是先把 TTFT 按阶段拆开，再结合 <strong>TTFT 与 TPOT（per-token latency）是否同步恶化</strong> 这一核心判据，快速把根因收敛到具体层级。</p>
+<span id="more"></span>
+
+<h2 id="先拆解-TTFT-的耗时构成"><a href="#先拆解-TTFT-的耗时构成" class="headerlink" title="先拆解 TTFT 的耗时构成"></a>先拆解 TTFT 的耗时构成</h2><p>一次推理请求的首字耗时可以拆成五个部分：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>TTFT</mtext><mo>=</mo><msub><mi>t</mi><mtext>gateway</mtext></msub><mo>+</mo><msub><mi>t</mi><mtext>queue</mtext></msub><mo>+</mo><msub><mi>t</mi><mtext>scheduling</mtext></msub><mo>+</mo><msub><mi>t</mi><mtext>prefill</mtext></msub><mo>+</mo><msub><mi>t</mi><mtext>model_load</mtext></msub></mrow><annotation encoding="application/x-tex">\text{TTFT} = t_{\text{gateway}} + t_{\text{queue}} + t_{\text{scheduling}} + t_{\text{prefill}} + t_{\text{model\_load}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">TTFT</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9012em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">gateway</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9012em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">queue</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9012em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">scheduling</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9012em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">prefill</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9821em;vertical-align:-0.367em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">model_load</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.367em;"><span></span></span></span></span></span></span></span></span></span></span>
+<p>其中 <code>t_model_load</code> 只在扩容冷启动阶段出现。日常排障时，先对照下面这条决策主线，判断时间到底耗在“等”还是耗在“算”：</p>
+
+<div class="mermaid-diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1121.3384999999998 1629.3029999999997" width="1121.3384999999998" height="1629.3029999999997" style="--bg:var(--body-bg-color);--fg:var(--text-color);--accent:var(--post-link-color);--muted:var(--sec-text-color);--border:var(--line-color)">
+<style>
+  .mermaid-diagram text { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  .mermaid-diagram svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="308.99099999999993,60.900000000000006 308.99099999999993,108.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="267.6183333333333,315.7633333333333 267.6183333333333,1096.8029999999994 148.71499999999997,1096.8029999999994 148.71499999999997,1189.1469999999995" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="350.36366666666663,315.76333333333326 350.36366666666663,369.13599999999997 469.26699999999994,369.13599999999997 469.26699999999994,449.43600000000004" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C" data-to="Q" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="413.32133333333326,729.1643333333333 413.32133333333326,1181.7029999999995 328.62749999999994,1181.7029999999995 328.62749999999994,1262.0029999999995" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="525.2126666666666,729.1643333333333 525.2126666666666,821.1099999999999 609.9064999999998,821.1099999999999 609.9064999999998,901.4099999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="575.3263333333332,1074.3108333333332 575.3263333333332,1334.9029999999996 455.18799999999993,1334.9029999999996 455.18799999999993,1415.2029999999995" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="644.4866666666666,1074.3108333333332 644.4866666666666,1120.8909999999998 764.6249999999999,1120.8909999999998 764.6249999999999,1189.1469999999995" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="E" data-to="K" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="是" points="718.8063333333332,1418.2403333333327 718.8063333333332,1488.1029999999996 598.8634999999999,1488.1029999999996 598.8634999999999,1568.4029999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="E" data-to="H" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="否" points="810.4436666666666,1418.2403333333325 810.4436666666666,1488.1029999999996 930.3865,1488.1029999999996 930.3865,1568.4029999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="B" data-to="G" data-label="是">
+  <rect x="133.71499999999997" y="1103.8029999999994" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="148.47999999999996" y="1118.9529999999995" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="B" data-to="C" data-label="否">
+  <rect x="454.26699999999994" y="376.13599999999997" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="469.0319999999999" y="391.28599999999994" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="C" data-to="Q" data-label="是">
+  <rect x="313.62749999999994" y="1188.7029999999995" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="328.3924999999999" y="1203.8529999999996" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="C" data-to="D" data-label="否">
+  <rect x="594.9064999999998" y="828.1099999999999" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="609.6714999999998" y="843.2599999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="D" data-to="P" data-label="否">
+  <rect x="440.18799999999993" y="1341.9029999999996" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="454.9529999999999" y="1357.0529999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="edge-label" data-from="D" data-to="E" data-label="是">
+  <rect x="749.6249999999999" y="1127.8909999999998" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="764.3899999999999" y="1143.041" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="E" data-to="K" data-label="是">
+  <rect x="583.8634999999999" y="1495.1029999999996" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="598.6284999999999" y="1510.2529999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">是</text>
+</g>
+<g class="edge-label" data-from="E" data-to="H" data-label="否">
+  <rect x="915.3865" y="1495.1029999999996" width="29.53" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="930.1514999999999" y="1510.2529999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">否</text>
+</g>
+<g class="node" data-id="A" data-label="TTFT 升高" data-shape="rectangle">
+  <rect x="254.30049999999994" y="24" width="109.381" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="308.99099999999993" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">TTFT 升高</text>
+</g>
+<g class="node" data-id="B" data-label="网关层 t_gateway 是否升高？" data-shape="diamond">
+  <polygon points="308.99099999999993,108.9 433.1089999999999,233.018 308.99099999999993,357.13599999999997 184.87299999999993,233.018" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="308.99099999999993" y="233.018" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">网关层 t_gateway 是否升高？</text>
+</g>
+<g class="node" data-id="G" data-label="排查网关鉴权、流控或路由不均" data-shape="rectangle">
+  <rect x="24" y="1189.1469999999995" width="249.42999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="148.71499999999997" y="1207.5969999999995" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">排查网关鉴权、流控或路由不均</text>
+</g>
+<g class="node" data-id="C" data-label="等待队列 num_requests_waiting 是否飙升？" data-shape="diamond">
+  <polygon points="469.26699999999994,449.43600000000004 637.1039999999999,617.273 469.26699999999994,785.11 301.42999999999995,617.273" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="469.26699999999994" y="617.273" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">等待队列 num_requests_waiting 是否飙升？</text>
+</g>
+<g class="node" data-id="Q" data-label="排查并发打满、batch 上限或缩容冷启动" data-shape="rectangle">
+  <rect x="179.0889999999999" y="1262.0029999999995" width="299.077" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="328.62749999999994" y="1280.4529999999995" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">排查并发打满、batch 上限或缩容冷启动</text>
+</g>
+<g class="node" data-id="D" data-label="TPOT 是否同步劣化？" data-shape="diamond">
+  <polygon points="609.9064999999998,901.4099999999999 713.6469999999998,1005.1504999999999 609.9064999999998,1108.8909999999998 506.1659999999998,1005.1504999999999" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="609.9064999999998" y="1005.1504999999999" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">TPOT 是否同步劣化？</text>
+</g>
+<g class="node" data-id="P" data-label="重点查输入长度突增或 Prefill 自身耗时" data-shape="rectangle">
+  <rect x="311.20699999999994" y="1415.2029999999995" width="287.962" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="455.18799999999993" y="1433.6529999999996" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">重点查输入长度突增或 Prefill 自身耗时</text>
+</g>
+<g class="node" data-id="E" data-label="KV Cache 水位与抢占是否异常？" data-shape="diamond">
+  <polygon points="764.6249999999998,1189.1469999999995 902.0809999999997,1326.6029999999994 764.6249999999998,1464.0589999999993 627.1689999999999,1326.6029999999994" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="764.6249999999998" y="1326.6029999999994" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">KV Cache 水位与抢占是否异常？</text>
+</g>
+<g class="node" data-id="K" data-label="排查 KV Cache 不足、Swap 或碎片化" data-shape="rectangle">
+  <rect x="462.2924999999999" y="1568.4029999999996" width="273.14199999999994" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="598.8634999999999" y="1586.8529999999996" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">排查 KV Cache 不足、Swap 或碎片化</text>
+</g>
+<g class="node" data-id="H" data-label="排查 Chunked Prefill 干扰或 GPU 硬件/通信瓶颈" data-shape="rectangle">
+  <rect x="763.4345" y="1568.4029999999996" width="333.90399999999994" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="930.3865" y="1586.8529999999996" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">排查 Chunked Prefill 干扰或 GPU 硬件/通信瓶颈</text>
+</g>
+</svg>
+</div>
+
+
+<p>只要先拿到 <strong>TTFT、TPOT、<code>num_requests_waiting</code>、<code>gpu_cache_usage_perc</code>、输入长度分布和 GPU 硬件指标</strong> 这几组数据，绝大多数慢请求都能在几分钟内定界。</p>
+<h2 id="一、网关与路由层：后端很闲，但请求堵在入口"><a href="#一、网关与路由层：后端很闲，但请求堵在入口" class="headerlink" title="一、网关与路由层：后端很闲，但请求堵在入口"></a>一、网关与路由层：后端很闲，但请求堵在入口</h2><p>如果后端推理引擎自身的耗时平稳，但客户端看到的 TTFT 明显抬高，先拆分 <code>t_gateway</code> 与后端实例之间的延迟分布。</p>
+<ul>
+<li><strong>典型信号</strong>：网关自身耗时上升；或者同一组推理副本里，部分实例的等待队列很长、另一些实例却几乎空闲。</li>
+<li><strong>常见根因</strong>：传统轮询（Round-Robin）或随机负载均衡无法感知后端推理队列深度和 Prompt 长度差异。大 Prompt 请求一旦集中打到少数节点，就会拖垮该节点上所有后续请求的首字延迟。</li>
+<li><strong>收敛方向</strong>：把网关路由策略切换到队列感知（例如 <code>least-pending-requests</code>）或结合 KV Cache &#x2F; 运行时负载做动态调度，而不是只看连接数或静态权重。</li>
+</ul>
+<h2 id="二、排队与并发限制：算力够，但请求进不去"><a href="#二、排队与并发限制：算力够，但请求进不去" class="headerlink" title="二、排队与并发限制：算力够，但请求进不去"></a>二、排队与并发限制：算力够，但请求进不去</h2><p>这类问题最鲜明的特征是：<strong>TTFT 明显升高，但 TPOT（单 Token 生成延迟）基本不变</strong>——说明模型算得并不慢，时间全花在排队上。</p>
+<h3 id="1-并发请求超出服务吞吐上限"><a href="#1-并发请求超出服务吞吐上限" class="headerlink" title="1. 并发请求超出服务吞吐上限"></a>1. 并发请求超出服务吞吐上限</h3><ul>
+<li><strong>证据</strong>：<code>pending</code> 请求数突增，GPU 利用率持续高于 95%；在 vLLM、TGI 这类引擎里，<code>num_requests_waiting</code> 曲线与 TTFT 几乎高度重合。</li>
+<li><strong>判断</strong>：服务已经触达当前副本的真实吞吐上限，需要结合限流策略、排队保护或扩容来解。</li>
+</ul>
+<h3 id="2-Batch-Size-上限卡住了并发"><a href="#2-Batch-Size-上限卡住了并发" class="headerlink" title="2. Batch Size 上限卡住了并发"></a>2. Batch Size 上限卡住了并发</h3><ul>
+<li><strong>证据</strong>：<code>running batch size</code> 持续贴近 <code>max_num_seqs</code> 上限，新请求必须等当前 batch 中有请求结束后才能插入。</li>
+<li><strong>区分点</strong>：和上面“算力打满”的区别在于，此时 <strong>GPU 利用率往往远没到 100%</strong>，瓶颈不在硬件算力，而在引擎的并发调度参数配置过保守。</li>
+</ul>
+<h2 id="三、Prefill-阶段变慢：计算量涨了，或者和-Decode-打架"><a href="#三、Prefill-阶段变慢：计算量涨了，或者和-Decode-打架" class="headerlink" title="三、Prefill 阶段变慢：计算量涨了，或者和 Decode 打架"></a>三、Prefill 阶段变慢：计算量涨了，或者和 Decode 打架</h2><p>如果 <code>num_requests_waiting</code> 很低，说明请求很快就被调度执行了，耗时集中在 Prefill 本身。</p>
+<h3 id="1-输入长度分布突然右移"><a href="#1-输入长度分布突然右移" class="headerlink" title="1. 输入长度分布突然右移"></a>1. 输入长度分布突然右移</h3><ul>
+<li><strong>证据</strong>：同一时间窗口内，输入 Token 数的 P95&#x2F;P99 明显跳升。把请求按 <code>(input_length, TTFT)</code> 画散点图会发现，<strong>斜率并没有变，只是数据点整体向右移动了</strong>。</li>
+<li><strong>判断</strong>：这不是引擎退化，而是上游业务流量形态变了（例如新增了超长系统提示词、RAG 召回片段变长或单次塞入完整文档）。</li>
+</ul>
+<h3 id="2-Chunked-Prefill-配置引发的-Prefill-Decode-干扰"><a href="#2-Chunked-Prefill-配置引发的-Prefill-Decode-干扰" class="headerlink" title="2. Chunked Prefill 配置引发的 Prefill &#x2F; Decode 干扰"></a>2. Chunked Prefill 配置引发的 Prefill &#x2F; Decode 干扰</h3><ul>
+<li><strong>证据</strong>：TTFT 和 TPOT <strong>同时波动</strong>。在启用 chunked prefill 的引擎（如 vLLM）中，需要检查 <code>max_num_batched_tokens</code> 是否设置过小，导致单个长请求的 Prefill 被切分成过多 chunk，反复和正在 Decode 的请求互相争抢算力。</li>
+<li><strong>区分点</strong>：单纯的输入变长通常只拖慢 TTFT，不影响其他请求的 TPOT；一旦两者一起抖动，就要重点检查 Prefill 与 Decode 的混跑调度参数。</li>
+</ul>
+<h2 id="四、KV-Cache-压力：显存没-OOM，但调度器已经在反复腾挪"><a href="#四、KV-Cache-压力：显存没-OOM，但调度器已经在反复腾挪" class="headerlink" title="四、KV Cache 压力：显存没 OOM，但调度器已经在反复腾挪"></a>四、KV Cache 压力：显存没 OOM，但调度器已经在反复腾挪</h2><p>KV Cache 是推理服务最容易出现非线性延迟拐点的地方。很多时候显存并没有触发 OOM，但 TTFT 已经成倍放大。</p>
+<h3 id="1-KV-Cache-容量不足触发-Preemption-Swap"><a href="#1-KV-Cache-容量不足触发-Preemption-Swap" class="headerlink" title="1. KV Cache 容量不足触发 Preemption &#x2F; Swap"></a>1. KV Cache 容量不足触发 Preemption &#x2F; Swap</h3><ul>
+<li><strong>证据</strong>：<code>gpu_cache_usage_perc</code> 逼近 100%，<code>num_preemptions</code> 指标非零且持续走高，引擎日志里开始出现将 KV blocks 换出（swap-out）到 CPU 内存、再换入（swap-in）的记录。</li>
+<li><strong>机制</strong>：当可用 KV blocks 不足时，调度器不得不抢占或换出已有请求的缓存，腾出空间给新请求做 Prefill，或者等正在执行的请求释放显存，直接拖慢首字产出，同时也会拉高被抢占请求的 TPOT。</li>
+</ul>
+<h3 id="2-KV-Cache-碎片化"><a href="#2-KV-Cache-碎片化" class="headerlink" title="2. KV Cache 碎片化"></a>2. KV Cache 碎片化</h3><ul>
+<li><strong>证据</strong>：物理显存看起来还有余量，但 PagedAttention 的 block allocator 报告可用 blocks 偏少，服务长时间运行后 TTFT 呈缓慢恶化趋势。</li>
+<li><strong>区分点</strong>：如果重启推理服务进程后 TTFT 立刻恢复正常，且流量模型没有变化，就需要怀疑长运行状态下的缓存碎片或块回收异常。</li>
+</ul>
+<h2 id="五、GPU-硬件与弹性扩缩容层"><a href="#五、GPU-硬件与弹性扩缩容层" class="headerlink" title="五、GPU 硬件与弹性扩缩容层"></a>五、GPU 硬件与弹性扩缩容层</h2><p>当应用层和引擎层指标都解释不通时，需要下探到基础设施层排查。</p>
+<h3 id="1-GPU-降频（温控或功耗墙）"><a href="#1-GPU-降频（温控或功耗墙）" class="headerlink" title="1. GPU 降频（温控或功耗墙）"></a>1. GPU 降频（温控或功耗墙）</h3><ul>
+<li><strong>证据</strong>：通过 <code>nvidia-smi</code> 检查发现 GPU 实际频率低于基础频率（base clock），温度超过降频阈值（常见在 83°C 以上），或者功耗读数被锁在低于 TDP 的水平。</li>
+<li><strong>特征</strong>：<strong>TTFT 和 TPOT 同比例升高</strong>——因为所有底层矩阵计算一起变慢了。</li>
+</ul>
+<h3 id="2-PCIe-NVLink-通信瓶颈或链路异常"><a href="#2-PCIe-NVLink-通信瓶颈或链路异常" class="headerlink" title="2. PCIe &#x2F; NVLink 通信瓶颈或链路异常"></a>2. PCIe &#x2F; NVLink 通信瓶颈或链路异常</h3><ul>
+<li><strong>证据</strong>：多卡 Tensor Parallel 部署下，节点内卡间通信延迟突增；执行 <code>nvidia-smi nvlink -s</code> 检查链路状态，结合 <code>dmesg</code> 排查是否存在 PCIe 或 NVLink 报错。</li>
+<li><strong>特征</strong>：<strong>只影响多卡并行模型，同集群内的单卡模型完全不受影响</strong>。</li>
+</ul>
+<h3 id="3-缩容过激与模型冷加载（Cold-Start）"><a href="#3-缩容过激与模型冷加载（Cold-Start）" class="headerlink" title="3. 缩容过激与模型冷加载（Cold Start）"></a>3. 缩容过激与模型冷加载（Cold Start）</h3><ul>
+<li><strong>证据</strong>：对照 HPA &#x2F; KEDA 扩缩容记录，如果在 TTFT 飙升前刚发生过缩容，随后流量回升触发扩容，新 Pod 拉取镜像和加载权重动辄几十秒到几分钟，就会在扩容窗口内造成明显排队或冷启动尖刺。</li>
+<li><strong>区分点</strong>：缩容导致的抖动会在新副本就绪后回落；纯模型冷加载只影响刚就绪 Pod 承接的前几个请求，稳态后即恢复。</li>
+</ul>
+<h2 id="排障速查表"><a href="#排障速查表" class="headerlink" title="排障速查表"></a>排障速查表</h2><p>实际值班排查时，可以直接按下面这张表做交叉验证：</p>
+<table>
+<thead>
+<tr>
+<th>现象组合</th>
+<th>重点检查指标 &#x2F; 命令</th>
+<th>最可能根因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入口耗时高、后端副本忙闲不均</td>
+<td><code>t_gateway</code>、各副本队列长度</td>
+<td>网关路由未感知队列深度</td>
+</tr>
+<tr>
+<td>TTFT 升、TPOT 稳、GPU &gt; 95%</td>
+<td><code>num_requests_waiting</code></td>
+<td>并发超出吞吐上限</td>
+</tr>
+<tr>
+<td>TTFT 升、TPOT 稳、GPU 未满</td>
+<td><code>running_batch_size</code> vs <code>max_num_seqs</code></td>
+<td>Batch 并发上限配置过低</td>
+</tr>
+<tr>
+<td>TTFT 升、TPOT 稳、队列为空</td>
+<td>Input Token P95&#x2F;P99、长度-延迟散点图</td>
+<td>上游输入长度突增</td>
+</tr>
+<tr>
+<td>TTFT 与 TPOT 同时抖动</td>
+<td><code>max_num_batched_tokens</code></td>
+<td>Chunked Prefill 切分与 Decode 干扰</td>
+</tr>
+<tr>
+<td>TTFT 与 TPOT 恶化、显存逼近上限</td>
+<td><code>gpu_cache_usage_perc</code>、<code>num_preemptions</code></td>
+<td>KV Cache 不足引发抢占 &#x2F; Swap</td>
+</tr>
+<tr>
+<td>TTFT 与 TPOT 同比例变慢</td>
+<td><code>nvidia-smi</code> 频率 &#x2F; 温度 &#x2F; 功耗</td>
+<td>GPU 温控降频或功耗受限</td>
+</tr>
+<tr>
+<td>仅多卡模型变慢、单卡正常</td>
+<td><code>nvidia-smi nvlink -s</code>、<code>dmesg</code></td>
+<td>NVLink &#x2F; PCIe 通信异常</td>
+</tr>
+<tr>
+<td>仅在扩缩容窗口出现尖刺</td>
+<td>HPA&#x2F;KEDA 事件、Pod 启动与模型加载日志</td>
+<td>缩容过激或模型冷加载</td>
+</tr>
+</tbody></table>
+<p>把这套分层口径沉淀进监控看板和 Trace 里之后，每次遇到 TTFT 告警，就不再需要靠猜：先看网关，再看排队，再对比 TTFT 与 TPOT 的联动关系，基本都能迅速落到单一根因上。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/AI/" class="print-no-link">#AI</a>
+      
+        <a href="/tags/%E6%8E%A8%E7%90%86%E7%B3%BB%E7%BB%9F/" class="print-no-link">#推理系统</a>
+      
+        <a href="/tags/vLLM/" class="print-no-link">#vLLM</a>
+      
+        <a href="/tags/%E6%80%A7%E8%83%BD%E6%8E%92%E9%9A%9C/" class="print-no-link">#性能排障</a>
+      
+        <a href="/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/" class="print-no-link">#可观测性</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>大模型推理系统 TTFT 变慢怎么排查</div>
+      <div>https://fenixc9.github.io/llm-ttft-latency-troubleshooting/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>fenix</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月23日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-cc-nc"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-cc-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/llm-inference-gateway-auth-and-rate-limiting/" title="大模型推理网关的高并发鉴权与多维限流">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">大模型推理网关的高并发鉴权与多维限流</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/anthropic-rattle-language-overview/" title="浅析Anthropic最近开源的Rattle语言">
+                        <span class="hidden-mobile">浅析Anthropic最近开源的Rattle语言</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <div class="footer-links"> <a href="https://github.com/fenixc9" target="_blank" rel="noopener">GitHub</a> <span class="footer-sep">·</span> <a href="mailto:fenixlh693@gmail.com">fenixlh693@gmail.com</a> <span class="footer-sep">·</span> <a href="/atom.xml" target="_blank" rel="noopener">RSS</a> </div> <div class="footer-powered"> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <span>/</span> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> </div> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

@@ -29,7 +29,7 @@
 <meta property="og:description" content="后端与云原生架构工程师，十年服务端开发经验，近两年专注在 AI 基础设施、Kubernetes 算力调度 与 Agentic Infra 方向。平时写 Go、Python、Java，业余也长期折腾 Rust 和 Linux 底层机制。 ByteDrift 是我的个人技术笔记，记录自己在系统架构、底层原理拆解和工程实践里的思考与沉淀。 关注方向 AI Infra 与推理工程：大模型推理网关与多租户流">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-12-21T15:02:14.000Z">
-<meta property="article:modified_time" content="2026-12-23T09:45:21.360Z">
+<meta property="article:modified_time" content="2026-12-23T10:02:04.900Z">
 <meta property="article:author" content="fenix">
 <meta property="article:tag" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
 <meta name="twitter:card" content="summary_large_image">
@@ -91,7 +91,8 @@
 
 
   
-<meta name="generator" content="Hexo 8.1.2"></head>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+</head>
 
 
 <body>
@@ -355,6 +356,18 @@
         
         
         
+        <a href=/atom.xml class="
+           hint--bottom hint--rounded"
+           aria-label="RSS"
+           target="_blank"
+        >
+          <i class="iconfont icon-rss" aria-hidden="true"></i>
+          
+        </a>
+      
+        
+        
+        
         <a href=https://douban.com/people/fenixc9 class="
            hint--bottom hint--rounded"
            aria-label="豆瓣"
@@ -379,29 +392,32 @@
 <li><strong>后端与系统底层</strong>：高并发分布式系统、存储与消息中间件、全链路可观测性与性能排障，以及 Rust 并发模型与 Linux 内核&#x2F;网络细节。</li>
 </ul>
 <h2 id="精选阅读"><a href="#精选阅读" class="headerlink" title="精选阅读"></a>精选阅读</h2><p>如果是第一次来，可以从下面几篇开始了解我的关注方向：</p>
+<h3 id="AI-Infra-与推理工程"><a href="#AI-Infra-与推理工程" class="headerlink" title="AI Infra 与推理工程"></a>AI Infra 与推理工程</h3><ul>
+<li><a href="/llm-ttft-latency-troubleshooting/">大模型推理系统 TTFT 变慢怎么排查</a></li>
+<li><a href="/llm-inference-gateway-auth-and-rate-limiting/">大模型推理网关的高并发鉴权与多维限流</a></li>
+<li><a href="/bwrap-coding-agent-linux-sandbox/">用 bwrap 给 Coding Agent 做轻量沙箱</a></li>
+<li><a href="/opensandbox-agent-runtime-research/">OpenSandbox 的 AI Agent 沙箱设计</a></li>
+<li><a href="/multi-agent-architecture-patterns/">多 Agent 系统的常见协作模式</a></li>
+</ul>
 <h3 id="云原生与算力调度"><a href="#云原生与算力调度" class="headerlink" title="云原生与算力调度"></a>云原生与算力调度</h3><ul>
+<li><a href="/kubernetes-gpu-topology-aware-scheduling/">Kubernetes GPU 拓扑感知调度与 NUMA Pinning 设计</a></li>
 <li><a href="/kubernetes-scheduling-explained/">图解 Kubernetes 调度流程</a></li>
 <li><a href="/kubernetes-online-offline-colocation/">图解 Kubernetes 在线离线混部</a></li>
 <li><a href="/kubernetes-container-vm-runtimes/">图解 Kubernetes 的容器与虚拟机运行时</a></li>
 <li><a href="/volcano-core-features/">Kubernetes 批处理调度器 Volcano 核心机制</a></li>
 </ul>
-<h3 id="AI-Infra-与-Agent-工程"><a href="#AI-Infra-与-Agent-工程" class="headerlink" title="AI Infra 与 Agent 工程"></a>AI Infra 与 Agent 工程</h3><ul>
-<li><a href="/bwrap-coding-agent-linux-sandbox/">用 bwrap 给 Coding Agent 做轻量沙箱</a></li>
-<li><a href="/opensandbox-agent-runtime-research/">OpenSandbox 的 AI Agent 沙箱设计</a></li>
-<li><a href="/multi-agent-architecture-patterns/">多 Agent 系统的常见协作模式</a></li>
-<li><a href="/deepseek-v41-flash-architecture/">DeepSeek-V4.1-Flash 的长上下文架构设计</a></li>
-</ul>
 <h3 id="Rust-与系统底层"><a href="#Rust-与系统底层" class="headerlink" title="Rust 与系统底层"></a>Rust 与系统底层</h3><ul>
 <li><a href="/tokio-cooperative-scheduling-blocking-cpu-tasks/">Tokio 为什么会被一个死循环卡住？</a></li>
 <li><a href="/linux-tcp-handshake-uaf-cve-2026-98432/">TCP 握手里被提前释放的 IP 选项</a></li>
 <li><a href="/rust-lifetime-bound-bypass-164250/">不写 unsafe 也能访问失效内存的 Rust 生命周期漏洞</a></li>
-<li><a href="/ebpf-in-rust-2/">用Rust玩eBPF —— aya-rs</a></li>
+<li><a href="/alpine-openssh-password-bypass/">Alpine Linux 的 OpenSSH 密码绕过漏洞</a></li>
 </ul>
 <h2 id="联系我"><a href="#联系我" class="headerlink" title="联系我"></a>联系我</h2><ul>
-<li><strong>Email</strong>：<a href="mailto:&#102;&#x65;&#110;&#x69;&#120;&#108;&#104;&#54;&#57;&#x33;&#x40;&#x67;&#109;&#x61;&#x69;&#108;&#46;&#99;&#111;&#109;">fenixlh693@gmail.com</a></li>
+<li><strong>Email</strong>：<a href="mailto:&#x66;&#101;&#110;&#x69;&#120;&#x6c;&#104;&#54;&#57;&#x33;&#x40;&#103;&#109;&#x61;&#105;&#108;&#x2e;&#x63;&#x6f;&#x6d;">fenixlh693@gmail.com</a></li>
 <li><strong>GitHub</strong>：<a target="_blank" rel="noopener" href="https://github.com/fenixc9">github.com&#x2F;fenixc9</a></li>
+<li><strong>RSS</strong>：<a href="/atom.xml">&#x2F;atom.xml</a></li>
 </ul>
-<p>欢迎就 AI Infra、Kubernetes 调度、系统架构或文章里的任何技术细节发邮件交流。</p>
+<p>欢迎就 AI Infra、Kubernetes 调度、系统架构或文章里的任何技术细节发邮件交流。目前对 <strong>AI Infra、推理平台与云原生算力调度</strong> 方向的深度工程机会保持开放，欢迎直接邮件联系。</p>
 <hr>
 <blockquote>
 <p>我对普通的人类没有兴趣。你们之中要是有外星人、未来人、异世界人或者超能力者的话，就尽管来找我吧。</p>
@@ -482,7 +498,7 @@
     <div class="footer-inner">
   
     <div class="footer-content">
-       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+       <div class="footer-links"> <a href="https://github.com/fenixc9" target="_blank" rel="noopener">GitHub</a> <span class="footer-sep">·</span> <a href="mailto:fenixlh693@gmail.com">fenixlh693@gmail.com</a> <span class="footer-sep">·</span> <a href="/atom.xml" target="_blank" rel="noopener">RSS</a> </div> <div class="footer-powered"> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <span>/</span> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> </div> 
     </div>
   
   

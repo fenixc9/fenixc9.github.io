@@ -83,7 +83,8 @@
 
 
   
-<meta name="generator" content="Hexo 8.1.2"></head>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+</head>
 
 
 <body>
@@ -316,8 +317,24 @@
             <div class="row">
               <div class="col-12 col-md-10 m-auto">
                 
-<div class="section-heading"><h2>最新文章</h2><span>107 篇记录</span></div>
+<div class="section-heading"><h2>最新文章</h2><span>110 篇记录</span></div>
 <div class="journal-list">
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-10-27">2026.10.27</time>
+      
+        <a href="/categories/AI/">AI</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/multi-agent-architecture-patterns/">多 Agent 系统的常见协作模式</a></h2>
+      
+      <p class="journal-excerpt">从控制权、上下文、通信和共享状态出发，解释主流多 Agent 协作模式，对比 Claude Code、Codex、Cursor、LangGraph 等实现，并拆解 DeepSeek Harness Agent Teams 的工具层与运行时。</p>
+    </div>
+    <a class="journal-arrow" href="/multi-agent-architecture-patterns/" aria-label="阅读：多 Agent 系统的常见协作模式"><span aria-hidden="true">↗︎</span></a>
+  </article>
 
   <article class="journal-entry">
     <div class="journal-meta">
@@ -365,6 +382,22 @@
       <p class="journal-excerpt">从 CRI、OCI 执行器、沙箱、VMM 与虚拟机管理五个层级，对比 containerd、CRI-O、runc、crun、gVisor、Kata 和 KubeVirt，结合 GPU 支持与维护周期给出选型路径。</p>
     </div>
     <a class="journal-arrow" href="/kubernetes-container-vm-runtimes/" aria-label="阅读：图解 Kubernetes 的容器与虚拟机运行时"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-10-23">2026.10.23</time>
+      
+        <a href="/categories/%E4%BA%91%E5%8E%9F%E7%94%9F/">云原生</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/kubernetes-online-offline-colocation/">图解 Kubernetes 在线离线混部</a></h2>
+      
+      <p class="journal-excerpt">从 request 与实际用量的差额出发，比较 Kubernetes 原生能力、Koordinator 和 Volcano 的混部路径，用六张图解释容量回收、节点压制、干扰控制与渐进落地。</p>
+    </div>
+    <a class="journal-arrow" href="/kubernetes-online-offline-colocation/" aria-label="阅读：图解 Kubernetes 在线离线混部"><span aria-hidden="true">↗︎</span></a>
   </article>
 
   <article class="journal-entry">
@@ -417,6 +450,22 @@
 
   <article class="journal-entry">
     <div class="journal-meta">
+      <time datetime="2026-10-20">2026.10.20</time>
+      
+        <a href="/categories/Rust/">Rust</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/tokio-cooperative-scheduling-blocking-cpu-tasks/">Tokio 为什么会被一个死循环卡住？</a></h2>
+      
+      <p class="journal-excerpt">从 Mutex 跨 await 到单次 poll 死循环，解释 Tokio 的协作调度边界、与 Go 抢占的区别，以及开发检测和生产隔离方案。</p>
+    </div>
+    <a class="journal-arrow" href="/tokio-cooperative-scheduling-blocking-cpu-tasks/" aria-label="阅读：Tokio 为什么会被一个死循环卡住？"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
       <time datetime="2026-10-19">2026.10.19</time>
       
         <a href="/categories/AI/">AI</a>
@@ -429,54 +478,6 @@
       <p class="journal-excerpt">从 Qwopus 的公开 notebook 和 PDF 出发，解释无教师 logits 蒸馏的交叉熵、梯度、回答掩码与 LoRA 实现，并给出 CPU 教学实验、训练骨架和复现陷阱。</p>
     </div>
     <a class="journal-arrow" href="/distillation-without-teacher-logits/" aria-label="阅读：没有教师 Logits 时的 Qwopus 推理蒸馏"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-16">2026.10.16</time>
-      
-        <a href="/categories/%E5%8C%BA%E5%9D%97%E9%93%BE/">区块链</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/zk-snark-zero-knowledge-proofs/">零知识证明与 zk-SNARK 原理笔记</a></h2>
-      
-      <p class="journal-excerpt">zk-SNARK 让你证明&#34;我知道秘密&#34;，却不泄露秘密本身。本文从零知识证明的三个性质讲起，拆解 zk-SNARK 的五步编译管线（算术电路、R1CS、QAP、椭圆曲线编码与配对、随机盲化），配以简化伪代码，最后落到 Tornado Cash 的取款电路与 Groth16 可信设置的取舍。</p>
-    </div>
-    <a class="journal-arrow" href="/zk-snark-zero-knowledge-proofs/" aria-label="阅读：零知识证明与 zk-SNARK 原理笔记"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-15">2026.10.15</time>
-      
-        <a href="/categories/AI/">AI</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/codex-goal-explained/">Codex 的 Goal 持续执行机制</a></h2>
-      
-      <p class="journal-excerpt">从反复输入“继续”的场景出发，用一个性能优化任务解释 Codex Goal 如何保存目标、自动开启下一轮、检查完成证据，以及通过预算和异常检测控制停止。</p>
-    </div>
-    <a class="journal-arrow" href="/codex-goal-explained/" aria-label="阅读：Codex 的 Goal 持续执行机制"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-14">2026.10.14</time>
-      
-        <a href="/categories/Rust/">Rust</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/rust-lifetime-bound-bypass-164250/">不写 unsafe 也能访问失效内存的 Rust 生命周期漏洞</a></h2>
-      
-      <p class="journal-excerpt">用局部变量、引用和析构函数讲清 Rust issue 164250：短命引用如何绕过 static 约束，为什么 safe Rust 也会出现内存安全问题，以及社区正在怎样修复。</p>
-    </div>
-    <a class="journal-arrow" href="/rust-lifetime-bound-bypass-164250/" aria-label="阅读：不写 unsafe 也能访问失效内存的 Rust 生命周期漏洞"><span aria-hidden="true">↗︎</span></a>
   </article>
 
 </div>
@@ -533,7 +534,7 @@
     <div class="footer-inner">
   
     <div class="footer-content">
-       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+       <div class="footer-links"> <a href="https://github.com/fenixc9" target="_blank" rel="noopener">GitHub</a> <span class="footer-sep">·</span> <a href="mailto:fenixlh693@gmail.com">fenixlh693@gmail.com</a> <span class="footer-sep">·</span> <a href="/atom.xml" target="_blank" rel="noopener">RSS</a> </div> <div class="footer-powered"> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <span>/</span> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> </div> 
     </div>
   
   

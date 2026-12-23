@@ -67,6 +67,11 @@ main > .container { max-width: var(--site-width); padding: 0 28px; }
 .pagination .page-number, .pagination .extend { border-radius: 4px; box-shadow: none; }
 footer { max-width: calc(var(--site-width) - 56px); margin: 24px auto 0; padding: 28px 0 32px; border-top: 1px solid var(--line-color); color: var(--sec-text-color); font-size: 12px; }
 footer .footer-inner { padding: 0; }
+footer .footer-content { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+footer .footer-links, footer .footer-powered { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+footer .footer-links a { color: var(--text-color); }
+footer .footer-links a:hover { color: var(--post-link-color); }
+footer .footer-sep { color: var(--line-color); }
 footer .icon-love { display: none; }
 #scroll-top-button { border: 1px solid var(--line-color); box-shadow: none; border-radius: 4px; }
 #mobile-grid-menu { background: var(--body-bg-color); }
