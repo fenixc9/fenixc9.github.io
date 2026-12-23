@@ -37,7 +37,7 @@
   
   
   <entry>
-    <title>一句命令关住发疯的 AI：Claude Code 和 Codex 为什么都在用 bwrap？</title>
+    <title>用 bwrap 给 Coding Agent 做轻量沙箱</title>
     <link href="/bwrap-coding-agent-linux-sandbox/"/>
     <url>/bwrap-coding-agent-linux-sandbox/</url>
     
@@ -70,7 +70,7 @@
   
   
   <entry>
-    <title>AEL 体系解析：把 CLAUDE.md 变成 Coding Agent 的静态门禁</title>
+    <title>用 AEL 把 CLAUDE.md 变成静态门禁</title>
     <link href="/ael-agentic-engineering-language/"/>
     <url>/ael-agentic-engineering-language/</url>
     
@@ -101,7 +101,7 @@
   
   
   <entry>
-    <title>跳出 Electron：纯 Go 的 MyGo 与 Rust 的 GPUI，两条 GPU 桌面 UI 路线怎么选？</title>
+    <title>跳出 Electron，对比 MyGo 与 GPUI 两条 GPU 桌面路线</title>
     <link href="/mygo-vs-gpui-desktop-ui-frameworks/"/>
     <url>/mygo-vs-gpui-desktop-ui-frameworks/</url>
     
@@ -134,7 +134,7 @@
   
   
   <entry>
-    <title>放弃硬止损的 6.7 万行量化策略：拆解 NostalgiaForInfinity X8 的理念与独到之处</title>
+    <title>6.7 万行且放弃硬止损的量化策略 NFI X8</title>
     <link href="/nostalgia-for-infinity-x8-design-philosophy/"/>
     <url>/nostalgia-for-infinity-x8-design-philosophy/</url>
     
@@ -165,7 +165,7 @@
   
   
   <entry>
-    <title>不预测涨跌也能给期权定价：图解 Black-Scholes 方程</title>
+    <title>不靠预测涨跌的 Black-Scholes 期权定价</title>
     <link href="/black-scholes-equation-explained/"/>
     <url>/black-scholes-equation-explained/</url>
     
@@ -196,7 +196,7 @@
   
   
   <entry>
-    <title>黎曼猜想被证明了吗？从 Claude 到 Lean 独立核验</title>
+    <title>黎曼猜想被证明了吗？</title>
     <link href="/riemann-hypothesis-lean-proof/"/>
     <url>/riemann-hypothesis-lean-proof/</url>
     
@@ -324,7 +324,7 @@
   
   
   <entry>
-    <title>芯片留在马来西亚，算力租进中国：Megaspeed 与出口管制的边界</title>
+    <title>芯片留在马来西亚，算力租进中国</title>
     <link href="/jensen-huang-megaspeed-alibaba-relationships/"/>
     <url>/jensen-huang-megaspeed-alibaba-relationships/</url>
     
@@ -355,7 +355,7 @@
   
   
   <entry>
-    <title>T3 Code 与新版 Herdr 调研：Agent 控制台、开源范围与自建隐私边界</title>
+    <title>T3 Code 与新版 Herdr 对比</title>
     <link href="/t3code-herdr-agent-control-plane-research/"/>
     <url>/t3code-herdr-agent-control-plane-research/</url>
     
@@ -417,7 +417,7 @@
   
   
   <entry>
-    <title>SSH 除了端口转发还能做什么：连接复用、VPN、证书与受限入口</title>
+    <title>SSH 除了端口转发还能做什么？</title>
     <link href="/ssh-beyond-port-forwarding/"/>
     <url>/ssh-beyond-port-forwarding/</url>
     
@@ -479,7 +479,7 @@
   
   
   <entry>
-    <title>FlashProve：用零知识证明验证大模型推理</title>
+    <title>FlashProve 如何用零知识证明验证大模型推理</title>
     <link href="/flashprove-verifiable-inference/"/>
     <url>/flashprove-verifiable-inference/</url>
     
@@ -508,7 +508,7 @@
   
   
   <entry>
-    <title>大模型能直接改写权重吗：MIT 权重空间编程实验与边界</title>
+    <title>大模型能直接改写神经网络权重吗？</title>
     <link href="/weight-space-programming-explained/"/>
     <url>/weight-space-programming-explained/</url>
     
@@ -539,7 +539,7 @@
   
   
   <entry>
-    <title>币安 63 亿美元被盗事件复盘：EIP-7702 签名劫持与冻结赛跑</title>
+    <title>币安 63 亿美元被盗复盘与 EIP-7702 签名劫持</title>
     <link href="/binance-63b-hack-eip7702-forensics/"/>
     <url>/binance-63b-hack-eip7702-forensics/</url>
     
@@ -570,7 +570,7 @@
   
   
   <entry>
-    <title>AI 办公 Agent 调研：市场格局、模型选择与差异化策略</title>
+    <title>2026 年 AI 办公 Agent 的格局与路线差异</title>
     <link href="/ai-workplace-agents-market-2026/"/>
     <url>/ai-workplace-agents-market-2026/</url>
     
@@ -599,7 +599,7 @@
   
   
   <entry>
-    <title>OpenSandbox 调研：AI Agent 沙箱的架构、隔离与工程实践</title>
+    <title>OpenSandbox 的 AI Agent 沙箱设计</title>
     <link href="/opensandbox-agent-runtime-research/"/>
     <url>/opensandbox-agent-runtime-research/</url>
     
@@ -630,7 +630,7 @@
   
   
   <entry>
-    <title>DeepSeek-V4.1-Flash 架构解析：CED、CSA2 与长上下文推理</title>
+    <title>DeepSeek-V4.1-Flash 的长上下文架构设计</title>
     <link href="/deepseek-v41-flash-architecture/"/>
     <url>/deepseek-v41-flash-architecture/</url>
     
@@ -661,7 +661,7 @@
   
   
   <entry>
-    <title>BTC 与 ETH 的抗量子升级：2026 年 10 月的真实进展</title>
+    <title>BTC 与 ETH 抗量子升级的现状</title>
     <link href="/btc-eth-post-quantum-upgrade-2026/"/>
     <url>/btc-eth-post-quantum-upgrade-2026/</url>
     
@@ -692,7 +692,7 @@
   
   
   <entry>
-    <title>大规模 Kubernetes 集群：控制面、调度与 DNS 的扩展经验</title>
+    <title>大规模 Kubernetes 集群的扩展经验</title>
     <link href="/kubernetes-large-cluster-lessons/"/>
     <url>/kubernetes-large-cluster-lessons/</url>
     
@@ -721,7 +721,7 @@
   
   
   <entry>
-    <title>MinIO 与 RustFS 对比：架构、容量利用率、容错与迁移</title>
+    <title>MinIO 与 RustFS 的架构和迁移对比</title>
     <link href="/minio-rustfs-comparison/"/>
     <url>/minio-rustfs-comparison/</url>
     
@@ -754,7 +754,7 @@
   
   
   <entry>
-    <title>Volcano 核心功能：从 Gang 调度到队列资源管理</title>
+    <title>Kubernetes 批处理调度器 Volcano 核心机制</title>
     <link href="/volcano-core-features/"/>
     <url>/volcano-core-features/</url>
     
@@ -816,7 +816,7 @@
   
   
   <entry>
-    <title>多 Agent 体系架构：从子任务委派到 Agent Teams</title>
+    <title>多 Agent 系统的常见协作模式</title>
     <link href="/multi-agent-architecture-patterns/"/>
     <url>/multi-agent-architecture-patterns/</url>
     
@@ -845,7 +845,7 @@
   
   
   <entry>
-    <title>多模态推理与生图：Token 怎么统计，费用怎么计算？</title>
+    <title>多模态推理和生图的 Token 计费方式</title>
     <link href="/multimodal-and-image-generation-token-accounting/"/>
     <url>/multimodal-and-image-generation-token-accounting/</url>
     
@@ -876,7 +876,7 @@
   
   
   <entry>
-    <title>大模型越狱技术全景：14 类破甲方案的实现与防御</title>
+    <title>14 类大模型越狱手段与防御</title>
     <link href="/llm-jailbreak-techniques-overview/"/>
     <url>/llm-jailbreak-techniques-overview/</url>
     
@@ -907,7 +907,7 @@
   
   
   <entry>
-    <title>图解 Kubernetes 容器与虚拟机运行时：containerd、Kata、gVisor 与 KubeVirt 怎么选</title>
+    <title>图解 Kubernetes 的容器与虚拟机运行时</title>
     <link href="/kubernetes-container-vm-runtimes/"/>
     <url>/kubernetes-container-vm-runtimes/</url>
     
@@ -938,7 +938,7 @@
   
   
   <entry>
-    <title>图解 Kubernetes 在线离线混部：资源回收、干扰隔离与 SLO 保护</title>
+    <title>图解 Kubernetes 在线离线混部</title>
     <link href="/kubernetes-online-offline-colocation/"/>
     <url>/kubernetes-online-offline-colocation/</url>
     
@@ -971,7 +971,7 @@
   
   
   <entry>
-    <title>图解 Kubernetes 调度：从资源预算、队列重试到 Assume 与 Bind</title>
+    <title>图解 Kubernetes 调度流程</title>
     <link href="/kubernetes-scheduling-explained/"/>
     <url>/kubernetes-scheduling-explained/</url>
     
@@ -1000,7 +1000,7 @@
   
   
   <entry>
-    <title>WebAssembly 生态与嵌入选型：主流 Runtime、WASI 与 Lua 的取舍</title>
+    <title>嵌入式扩展选型中的 WebAssembly 与 Lua</title>
     <link href="/webassembly-runtime-wasi-lua-comparison/"/>
     <url>/webassembly-runtime-wasi-lua-comparison/</url>
     
@@ -1033,7 +1033,7 @@
   
   
   <entry>
-    <title>Jev 决策模型怎么用：评测、国产替代与 Agent 集成</title>
+    <title>Jev 决策模型的用法与 Agent 集成</title>
     <link href="/jev-system-one-agent-integration/"/>
     <url>/jev-system-one-agent-integration/</url>
     
@@ -1064,7 +1064,7 @@
   
   
   <entry>
-    <title>Node.js 十月安全发布剖析：C 的内存不安全、JS 的校验裸奔，为什么该把关键组件交给 Rust</title>
+    <title>从 Node.js 十月安全漏洞看关键组件的 Rust 化</title>
     <link href="/nodejs-october-2026-security-rust/"/>
     <url>/nodejs-october-2026-security-rust/</url>
     
@@ -1095,7 +1095,7 @@
   
   
   <entry>
-    <title>Tokio 为什么会被一个死循环卡住：协作调度、阻塞检测与 CPU 长任务治理</title>
+    <title>Tokio 为什么会被一个死循环卡住？</title>
     <link href="/tokio-cooperative-scheduling-blocking-cpu-tasks/"/>
     <url>/tokio-cooperative-scheduling-blocking-cpu-tasks/</url>
     
@@ -1126,7 +1126,7 @@
   
   
   <entry>
-    <title>没有教师 Logits，如何蒸馏大模型？拆解 Qwopus 的推理蒸馏实现</title>
+    <title>没有教师 Logits 时的 Qwopus 推理蒸馏</title>
     <link href="/distillation-without-teacher-logits/"/>
     <url>/distillation-without-teacher-logits/</url>
     
@@ -1161,7 +1161,7 @@
   
   
   <entry>
-    <title>零知识证明与 zk-SNARK：从阿里巴巴洞穴到 Tornado Cash</title>
+    <title>零知识证明与 zk-SNARK 原理笔记</title>
     <link href="/zk-snark-zero-knowledge-proofs/"/>
     <url>/zk-snark-zero-knowledge-proofs/</url>
     
@@ -1192,7 +1192,7 @@
   
   
   <entry>
-    <title>Codex 为什么能一直干下去？通俗理解 Goal 的实现机制</title>
+    <title>Codex 的 Goal 持续执行机制</title>
     <link href="/codex-goal-explained/"/>
     <url>/codex-goal-explained/</url>
     
@@ -1221,7 +1221,7 @@
   
   
   <entry>
-    <title>没有 unsafe，也能访问失效内存？读懂 Rust 的一次生命周期漏洞</title>
+    <title>不写 unsafe 也能访问失效内存的 Rust 生命周期漏洞</title>
     <link href="/rust-lifetime-bound-bypass-164250/"/>
     <url>/rust-lifetime-bound-bypass-164250/</url>
     
@@ -1250,7 +1250,7 @@
   
   
   <entry>
-    <title>Rust 生态的五个核心 crates：Serde、Tokio、Rayon、clap 与 tracing</title>
+    <title>Rust 生态最常用的五个核心 crate</title>
     <link href="/rust-five-core-crates/"/>
     <url>/rust-five-core-crates/</url>
     
@@ -1279,7 +1279,7 @@
   
   
   <entry>
-    <title>Rust 初学者容易混淆的 20 个 Trait：用法、设计目的与边界</title>
+    <title>Rust 初学者容易混淆的 20 个 Trait</title>
     <link href="/rust-traits-beginners-guide/"/>
     <url>/rust-traits-beginners-guide/</url>
     
@@ -1308,7 +1308,7 @@
   
   
   <entry>
-    <title>一片晶圆做一颗芯片：Cerebras 深度调研</title>
+    <title>把整片晶圆做成一颗芯片的 Cerebras</title>
     <link href="/cerebras-wafer-scale-inference/"/>
     <url>/cerebras-wafer-scale-inference/</url>
     
