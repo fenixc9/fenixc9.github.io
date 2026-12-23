@@ -19,17 +19,17 @@
   
   <meta name="theme-color" content="#faf9f6">
   <meta name="author" content="fenix">
-  <meta name="keywords" content="Web,Rust,Database,Kubernetes,Program">
+  <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
   
-    <meta name="description" content="程序员，无可救药的理想主义者">
+    <meta name="description" content="专注 AI Infra、云原生调度与分布式系统工程的技术博客">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ByteDrift">
 <meta property="og:url" content="https://fenixc9.github.io/page/3/index.html">
 <meta property="og:site_name" content="ByteDrift">
-<meta property="og:description" content="程序员，无可救药的理想主义者">
+<meta property="og:description" content="专注 AI Infra、云原生调度与分布式系统工程的技术博客">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:author" content="fenix">
-<meta property="article:tag" content="Web,Rust,Database,Kubernetes,Program">
+<meta property="article:tag" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -291,10 +291,16 @@
 
 <div class="site-heading site-heading-home">
   
-    <p class="eyebrow">代码 · 系统 · 思考</p>
+    <p class="eyebrow">AI INFRA · 云原生 · 系统工程</p>
     <h1>在字节之间，<br>记录思考的轨迹<span class="heading-dot">。</span></h1>
-    <p class="site-description">关于 Rust、分布式系统与工程实践的笔记。<br class="mobile-break">持续探索，认真记录。</p>
-    <div class="heading-bottom"><span>BYTE<span class="heading-dot">/</span>DRIFT</span><a href="/archives/">浏览全部文章 <span aria-hidden="true">↗︎</span></a></div>
+    <p class="site-description">专注 AI 基础设施、Kubernetes 调度与分布式系统工程的技术笔记。<br class="mobile-break">记录原理拆解、架构取舍与工程实践。</p>
+    <div class="heading-bottom">
+      <span>BYTE<span class="heading-dot">/</span>DRIFT</span>
+      <div class="heading-links">
+        <a href="/about/">关于与精选 <span aria-hidden="true">↗︎</span></a>
+        <a href="/archives/">全部文章 <span aria-hidden="true">↗︎</span></a>
+      </div>
+    </div>
   
 </div>
 
@@ -312,6 +318,54 @@
                 
 <div class="section-heading"><h2>最新文章</h2><span>107 篇记录</span></div>
 <div class="journal-list">
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-10-31">2026.10.31</time>
+      
+        <a href="/categories/%E5%8C%BA%E5%9D%97%E9%93%BE/">区块链</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/binance-63b-hack-eip7702-forensics/">币安 63 亿美元被盗复盘与 EIP-7702 签名劫持</a></h2>
+      
+      <p class="journal-excerpt">2026 年 10 月 29 日，币安热钱包在约 20 分钟内被转出约 63 亿美元，成为加密史上最大盗窃案。私钥没有泄露，合约没有漏洞，协议也没有 bug。本文梳理完整时间线、EIP-7702 授权劫持的手法细节、稳定币冻结赛跑，以及事件当下的风险与行业教训。</p>
+    </div>
+    <a class="journal-arrow" href="/binance-63b-hack-eip7702-forensics/" aria-label="阅读：币安 63 亿美元被盗复盘与 EIP-7702 签名劫持"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-10-29">2026.10.29</time>
+      
+        <a href="/categories/AI/">AI</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/ai-workplace-agents-market-2026/">2026 年 AI 办公 Agent 的格局与路线差异</a></h2>
+      
+      <p class="journal-excerpt">对比 ChatGPT Work、Microsoft 365 Copilot、Gemini、Claude Cowork、Notion、Glean 和 Agentforce 的公开规模、模型与产品策略。</p>
+    </div>
+    <a class="journal-arrow" href="/ai-workplace-agents-market-2026/" aria-label="阅读：2026 年 AI 办公 Agent 的格局与路线差异"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-10-28">2026.10.28</time>
+      
+        <a href="/categories/AI/">AI</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/opensandbox-agent-runtime-research/">OpenSandbox 的 AI Agent 沙箱设计</a></h2>
+      
+      <p class="journal-excerpt">从控制面、execd、Kubernetes 资源池、Firecracker、网络策略和性能测试出发，分析 OpenSandbox 的技术实现与使用边界。</p>
+    </div>
+    <a class="journal-arrow" href="/opensandbox-agent-runtime-research/" aria-label="阅读：OpenSandbox 的 AI Agent 沙箱设计"><span aria-hidden="true">↗︎</span></a>
+  </article>
 
   <article class="journal-entry">
     <div class="journal-meta">
@@ -423,54 +477,6 @@
       <p class="journal-excerpt">从控制权、上下文、通信和共享状态出发，解释主流多 Agent 协作模式，对比 Claude Code、Codex、Cursor、LangGraph 等实现，并拆解 DeepSeek Harness Agent Teams 的工具层与运行时。</p>
     </div>
     <a class="journal-arrow" href="/multi-agent-architecture-patterns/" aria-label="阅读：多 Agent 系统的常见协作模式"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-27">2026.10.27</time>
-      
-        <a href="/categories/AI/">AI</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/multimodal-and-image-generation-token-accounting/">多模态推理和生图的 Token 计费方式</a></h2>
-      
-      <p class="journal-excerpt">区分模型序列长度、API usage 和计费用量，梳理图片、视频、音频输入与生图输出的统计方式，以及推理平台的对账设计。</p>
-    </div>
-    <a class="journal-arrow" href="/multimodal-and-image-generation-token-accounting/" aria-label="阅读：多模态推理和生图的 Token 计费方式"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-27">2026.10.27</time>
-      
-        <a href="/categories/AI/">AI</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/llm-jailbreak-techniques-overview/">14 类大模型越狱手段与防御</a></h2>
-      
-      <p class="journal-excerpt">越狱攻击利用安全对齐的两个失败模式：竞争目标和泛化不匹配。本文按攻击者需要的权限把 14 类破甲方案分成六组，逐组说明实现方式、实测成功率和对应防御。</p>
-    </div>
-    <a class="journal-arrow" href="/llm-jailbreak-techniques-overview/" aria-label="阅读：14 类大模型越狱手段与防御"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-27">2026.10.27</time>
-      
-        <a href="/categories/%E4%BA%91%E5%8E%9F%E7%94%9F/">云原生</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/kubernetes-container-vm-runtimes/">图解 Kubernetes 的容器与虚拟机运行时</a></h2>
-      
-      <p class="journal-excerpt">从 CRI、OCI 执行器、沙箱、VMM 与虚拟机管理五个层级，对比 containerd、CRI-O、runc、crun、gVisor、Kata 和 KubeVirt，结合 GPU 支持与维护周期给出选型路径。</p>
-    </div>
-    <a class="journal-arrow" href="/kubernetes-container-vm-runtimes/" aria-label="阅读：图解 Kubernetes 的容器与虚拟机运行时"><span aria-hidden="true">↗︎</span></a>
   </article>
 
 </div>

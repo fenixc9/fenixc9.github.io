@@ -19,17 +19,17 @@
   
   <meta name="theme-color" content="#faf9f6">
   <meta name="author" content="fenix">
-  <meta name="keywords" content="Web,Rust,Database,Kubernetes,Program">
+  <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
   
-    <meta name="description" content="程序员，无可救药的理想主义者">
+    <meta name="description" content="专注 AI Infra、云原生调度与分布式系统工程的技术博客">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ByteDrift">
 <meta property="og:url" content="https://fenixc9.github.io/page/4/index.html">
 <meta property="og:site_name" content="ByteDrift">
-<meta property="og:description" content="程序员，无可救药的理想主义者">
+<meta property="og:description" content="专注 AI Infra、云原生调度与分布式系统工程的技术博客">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:author" content="fenix">
-<meta property="article:tag" content="Web,Rust,Database,Kubernetes,Program">
+<meta property="article:tag" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -291,10 +291,16 @@
 
 <div class="site-heading site-heading-home">
   
-    <p class="eyebrow">代码 · 系统 · 思考</p>
+    <p class="eyebrow">AI INFRA · 云原生 · 系统工程</p>
     <h1>在字节之间，<br>记录思考的轨迹<span class="heading-dot">。</span></h1>
-    <p class="site-description">关于 Rust、分布式系统与工程实践的笔记。<br class="mobile-break">持续探索，认真记录。</p>
-    <div class="heading-bottom"><span>BYTE<span class="heading-dot">/</span>DRIFT</span><a href="/archives/">浏览全部文章 <span aria-hidden="true">↗︎</span></a></div>
+    <p class="site-description">专注 AI 基础设施、Kubernetes 调度与分布式系统工程的技术笔记。<br class="mobile-break">记录原理拆解、架构取舍与工程实践。</p>
+    <div class="heading-bottom">
+      <span>BYTE<span class="heading-dot">/</span>DRIFT</span>
+      <div class="heading-links">
+        <a href="/about/">关于与精选 <span aria-hidden="true">↗︎</span></a>
+        <a href="/archives/">全部文章 <span aria-hidden="true">↗︎</span></a>
+      </div>
+    </div>
   
 </div>
 
@@ -315,34 +321,50 @@
 
   <article class="journal-entry">
     <div class="journal-meta">
-      <time datetime="2026-10-23">2026.10.23</time>
+      <time datetime="2026-10-27">2026.10.27</time>
       
-        <a href="/categories/%E4%BA%91%E5%8E%9F%E7%94%9F/">云原生</a>
+        <a href="/categories/AI/">AI</a>
       
       
     </div>
     <div class="journal-content">
-      <h2><a href="/kubernetes-online-offline-colocation/">图解 Kubernetes 在线离线混部</a></h2>
+      <h2><a href="/multimodal-and-image-generation-token-accounting/">多模态推理和生图的 Token 计费方式</a></h2>
       
-      <p class="journal-excerpt">从 request 与实际用量的差额出发，比较 Kubernetes 原生能力、Koordinator 和 Volcano 的混部路径，用六张图解释容量回收、节点压制、干扰控制与渐进落地。</p>
+      <p class="journal-excerpt">区分模型序列长度、API usage 和计费用量，梳理图片、视频、音频输入与生图输出的统计方式，以及推理平台的对账设计。</p>
     </div>
-    <a class="journal-arrow" href="/kubernetes-online-offline-colocation/" aria-label="阅读：图解 Kubernetes 在线离线混部"><span aria-hidden="true">↗︎</span></a>
+    <a class="journal-arrow" href="/multimodal-and-image-generation-token-accounting/" aria-label="阅读：多模态推理和生图的 Token 计费方式"><span aria-hidden="true">↗︎</span></a>
   </article>
 
   <article class="journal-entry">
     <div class="journal-meta">
-      <time datetime="2026-10-23">2026.10.23</time>
+      <time datetime="2026-10-27">2026.10.27</time>
+      
+        <a href="/categories/AI/">AI</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/llm-jailbreak-techniques-overview/">14 类大模型越狱手段与防御</a></h2>
+      
+      <p class="journal-excerpt">越狱攻击利用安全对齐的两个失败模式：竞争目标和泛化不匹配。本文按攻击者需要的权限把 14 类破甲方案分成六组，逐组说明实现方式、实测成功率和对应防御。</p>
+    </div>
+    <a class="journal-arrow" href="/llm-jailbreak-techniques-overview/" aria-label="阅读：14 类大模型越狱手段与防御"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-10-27">2026.10.27</time>
       
         <a href="/categories/%E4%BA%91%E5%8E%9F%E7%94%9F/">云原生</a>
       
       
     </div>
     <div class="journal-content">
-      <h2><a href="/kubernetes-scheduling-explained/">图解 Kubernetes 调度流程</a></h2>
+      <h2><a href="/kubernetes-container-vm-runtimes/">图解 Kubernetes 的容器与虚拟机运行时</a></h2>
       
-      <p class="journal-excerpt">用五张图串起 Kubernetes 调度的资源检查、插件阶段、三个队列、事件唤醒、本地预占与正式绑定，解释 Pending、Bind 超时和 Gang 调度的关键边界。</p>
+      <p class="journal-excerpt">从 CRI、OCI 执行器、沙箱、VMM 与虚拟机管理五个层级，对比 containerd、CRI-O、runc、crun、gVisor、Kata 和 KubeVirt，结合 GPU 支持与维护周期给出选型路径。</p>
     </div>
-    <a class="journal-arrow" href="/kubernetes-scheduling-explained/" aria-label="阅读：图解 Kubernetes 调度流程"><span aria-hidden="true">↗︎</span></a>
+    <a class="journal-arrow" href="/kubernetes-container-vm-runtimes/" aria-label="阅读：图解 Kubernetes 的容器与虚拟机运行时"><span aria-hidden="true">↗︎</span></a>
   </article>
 
   <article class="journal-entry">
@@ -391,22 +413,6 @@
       <p class="journal-excerpt">Node.js 2026 年 10 月 21 日的安全发布修复了 10 个漏洞，其中能远程执行代码的那个来自 C 写成的 Brotli 解码器，而绕 TLS 校验、NUL 截断、快照熵复用这些荒诞缺陷集中在 JS 胶水层。按语言归因之后，结论并不玄学：内存不安全该由 Rust 之类语言消掉，校验缺失则该靠类型化的输入模</p>
     </div>
     <a class="journal-arrow" href="/nodejs-october-2026-security-rust/" aria-label="阅读：从 Node.js 十月安全漏洞看关键组件的 Rust 化"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-20">2026.10.20</time>
-      
-        <a href="/categories/Rust/">Rust</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/tokio-cooperative-scheduling-blocking-cpu-tasks/">Tokio 为什么会被一个死循环卡住？</a></h2>
-      
-      <p class="journal-excerpt">从 Mutex 跨 await 到单次 poll 死循环，解释 Tokio 的协作调度边界、与 Go 抢占的区别，以及开发检测和生产隔离方案。</p>
-    </div>
-    <a class="journal-arrow" href="/tokio-cooperative-scheduling-blocking-cpu-tasks/" aria-label="阅读：Tokio 为什么会被一个死循环卡住？"><span aria-hidden="true">↗︎</span></a>
   </article>
 
   <article class="journal-entry">

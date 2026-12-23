@@ -19,17 +19,17 @@
   
   <meta name="theme-color" content="#faf9f6">
   <meta name="author" content="fenix">
-  <meta name="keywords" content="Web,Rust,Database,Kubernetes,Program">
+  <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
   
-    <meta name="description" content="程序员，无可救药的理想主义者">
+    <meta name="description" content="专注 AI Infra、云原生调度与分布式系统工程的技术博客">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ByteDrift">
 <meta property="og:url" content="https://fenixc9.github.io/page/2/index.html">
 <meta property="og:site_name" content="ByteDrift">
-<meta property="og:description" content="程序员，无可救药的理想主义者">
+<meta property="og:description" content="专注 AI Infra、云原生调度与分布式系统工程的技术博客">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:author" content="fenix">
-<meta property="article:tag" content="Web,Rust,Database,Kubernetes,Program">
+<meta property="article:tag" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -291,10 +291,16 @@
 
 <div class="site-heading site-heading-home">
   
-    <p class="eyebrow">代码 · 系统 · 思考</p>
+    <p class="eyebrow">AI INFRA · 云原生 · 系统工程</p>
     <h1>在字节之间，<br>记录思考的轨迹<span class="heading-dot">。</span></h1>
-    <p class="site-description">关于 Rust、分布式系统与工程实践的笔记。<br class="mobile-break">持续探索，认真记录。</p>
-    <div class="heading-bottom"><span>BYTE<span class="heading-dot">/</span>DRIFT</span><a href="/archives/">浏览全部文章 <span aria-hidden="true">↗︎</span></a></div>
+    <p class="site-description">专注 AI 基础设施、Kubernetes 调度与分布式系统工程的技术笔记。<br class="mobile-break">记录原理拆解、架构取舍与工程实践。</p>
+    <div class="heading-bottom">
+      <span>BYTE<span class="heading-dot">/</span>DRIFT</span>
+      <div class="heading-links">
+        <a href="/about/">关于与精选 <span aria-hidden="true">↗︎</span></a>
+        <a href="/archives/">全部文章 <span aria-hidden="true">↗︎</span></a>
+      </div>
+    </div>
   
 </div>
 
@@ -315,9 +321,57 @@
 
   <article class="journal-entry">
     <div class="journal-meta">
-      <time datetime="2026-11-09">2026.11.09</time>
+      <time datetime="2026-11-19">2026.11.19</time>
+      
+        <a href="/categories/%E8%AF%84%E8%AE%BA/">评论</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/huang-return-three-hearings/">十八万人请他回来，三场听证在等他</a></h2>
+      
+      <p class="journal-excerpt">黄仁勋辞职一周后，董事会拒绝他回归，财报照常翻倍，国会把听证排到 12 月 1 日至 3 日，SEC 的民事调查也被曝出。同一周里，《纽约时报》两篇专栏把这场危机写成了性格故事。</p>
+    </div>
+    <a class="journal-arrow" href="/huang-return-three-hearings/" aria-label="阅读：十八万人请他回来，三场听证在等他"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-11-19">2026.11.19</time>
       
         <a href="/categories/AI/">AI</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/llm-api-pricing-claude-code-codex-subscriptions/">Claude Code、Codex、Gemini 的订阅额度值多少？</a></h2>
+      
+      <p class="journal-excerpt">用实测和外推对比 Claude Code、Codex、Google Antigravity 的编程额度、等效 token 和 API 赠额，附主流模型按量价格。</p>
+    </div>
+    <a class="journal-arrow" href="/llm-api-pricing-claude-code-codex-subscriptions/" aria-label="阅读：Claude Code、Codex、Gemini 的订阅额度值多少？"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-11-13">2026.11.13</time>
+      
+        <a href="/categories/%E8%AF%84%E8%AE%BA/">评论</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/after-jensen-huang-resigns/">写在黄仁勋辞职之后</a></h2>
+      
+      <p class="journal-excerpt">11 月 12 日黄仁勋辞去英伟达 CEO。两周里，一份报道、一封联名信和一次辞职，把 1950 年代那套流程快速演示了一遍。麦卡锡主义耐用的部分在成本结构：指控近乎免费，自证极贵。</p>
+    </div>
+    <a class="journal-arrow" href="/after-jensen-huang-resigns/" aria-label="阅读：写在黄仁勋辞职之后"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-11-09">2026.11.09</time>
+      
+        <a href="/categories/%E8%AF%84%E8%AE%BA/">评论</a>
       
       
     </div>
@@ -354,11 +408,11 @@
       
     </div>
     <div class="journal-content">
-      <h2><a href="/alpine-openssh-password-bypass/">太抽象了</a></h2>
+      <h2><a href="/alpine-openssh-password-bypass/">Alpine Linux 的 OpenSSH 密码绕过漏洞</a></h2>
       
       <p class="journal-excerpt">2026 年 11 月 5 日，Alpine Linux 发布了一则 OpenSSH 密码认证绕过公告。符合条件的机器上，攻击者只需知道一个用户名，就可能用一段很长的密码登录本来只允许密钥登录的账号。</p>
     </div>
-    <a class="journal-arrow" href="/alpine-openssh-password-bypass/" aria-label="阅读：太抽象了"><span aria-hidden="true">↗︎</span></a>
+    <a class="journal-arrow" href="/alpine-openssh-password-bypass/" aria-label="阅读：Alpine Linux 的 OpenSSH 密码绕过漏洞"><span aria-hidden="true">↗︎</span></a>
   </article>
 
   <article class="journal-entry">
@@ -423,54 +477,6 @@
       <p class="journal-excerpt">MIT CSAIL 让 GPT-6 Astra 直接读写 Qwen3.5-0.8B 的权重，MATH-500 从 7.9% 升到 48.1%。本文拆解实验步骤、对照结果和社区质疑，并给出这条路线当前的适用范围。</p>
     </div>
     <a class="journal-arrow" href="/weight-space-programming-explained/" aria-label="阅读：大模型能直接改写神经网络权重吗？"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-31">2026.10.31</time>
-      
-        <a href="/categories/%E5%8C%BA%E5%9D%97%E9%93%BE/">区块链</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/binance-63b-hack-eip7702-forensics/">币安 63 亿美元被盗复盘与 EIP-7702 签名劫持</a></h2>
-      
-      <p class="journal-excerpt">2026 年 10 月 29 日，币安热钱包在约 20 分钟内被转出约 63 亿美元，成为加密史上最大盗窃案。私钥没有泄露，合约没有漏洞，协议也没有 bug。本文梳理完整时间线、EIP-7702 授权劫持的手法细节、稳定币冻结赛跑，以及事件当下的风险与行业教训。</p>
-    </div>
-    <a class="journal-arrow" href="/binance-63b-hack-eip7702-forensics/" aria-label="阅读：币安 63 亿美元被盗复盘与 EIP-7702 签名劫持"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-29">2026.10.29</time>
-      
-        <a href="/categories/AI/">AI</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/ai-workplace-agents-market-2026/">2026 年 AI 办公 Agent 的格局与路线差异</a></h2>
-      
-      <p class="journal-excerpt">对比 ChatGPT Work、Microsoft 365 Copilot、Gemini、Claude Cowork、Notion、Glean 和 Agentforce 的公开规模、模型与产品策略。</p>
-    </div>
-    <a class="journal-arrow" href="/ai-workplace-agents-market-2026/" aria-label="阅读：2026 年 AI 办公 Agent 的格局与路线差异"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-28">2026.10.28</time>
-      
-        <a href="/categories/AI/">AI</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/opensandbox-agent-runtime-research/">OpenSandbox 的 AI Agent 沙箱设计</a></h2>
-      
-      <p class="journal-excerpt">从控制面、execd、Kubernetes 资源池、Firecracker、网络策略和性能测试出发，分析 OpenSandbox 的技术实现与使用边界。</p>
-    </div>
-    <a class="journal-arrow" href="/opensandbox-agent-runtime-research/" aria-label="阅读：OpenSandbox 的 AI Agent 沙箱设计"><span aria-hidden="true">↗︎</span></a>
   </article>
 
 </div>
