@@ -34,7 +34,7 @@
 <meta property="og:image" content="https://fenixc9.github.io/kubernetes-scheduling-explained/04-assume-bind-timeline.svg">
 <meta property="og:image" content="https://fenixc9.github.io/kubernetes-scheduling-explained/05-cache-state-machine.svg">
 <meta property="article:published_time" content="2026-10-23T08:52:58.000Z">
-<meta property="article:modified_time" content="2026-12-24T06:03:25.009Z">
+<meta property="article:modified_time" content="2026-12-24T06:10:54.326Z">
 <meta property="article:author" content="fenix">
 <meta property="article:tag" content="Kubernetes">
 <meta property="article:tag" content="云原生">
@@ -86,7 +86,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -340,7 +340,7 @@
         
         
         
-          61 分钟
+          21 分钟
         
       </span>
     
@@ -377,8 +377,7 @@
               <div class="markdown-body">
                 
                 <p>一个 Pod 已经创建，节点的 CPU 使用率也很低，它为什么还停在 Pending？调度器选中了节点，为什么 API 中的 <code>spec.nodeName</code> 仍然为空？Bind 请求超时后，这个 Pod 到底有没有绑定成功？</p>
-<p>这些问题分别落在资源预算、调度队列、本地预占和 API 持久化的边界上。把它们串起来，才能解释 Pod 为什么等待、什么时候重试，以及节点选择何时成为正式结果。</p>
-<p>本文用五张图说明主要流程。实现细节以 <strong>Kubernetes v1.37.1</strong> 为基准。引用来自 2026 年 10 月已核验的官方文档和对应版本源码。文中的资源数字是说明性示例，没有进行集群压测。其他版本和自定义调度器需要核对各自实现。</p>
+<p>这些问题分别落在资源预算、调度队列、本地预占和 API 持久化的边界上。本文用五张图把它们串起来，解释 Pod 为什么等待、什么时候重试，以及节点选择何时成为正式结果。</p>
 <span id="more"></span>
 
 <h2 id="1-调度器负责把-Pod-分配给节点"><a href="#1-调度器负责把-Pod-分配给节点" class="headerlink" title="1. 调度器负责把 Pod 分配给节点"></a>1. 调度器负责把 Pod 分配给节点</h2><p>用户向 kube-apiserver 创建 Pod。通过 Deployment 创建应用时，相关控制器会先创建 ReplicaSet 和 Pod。未绑定的 Pod 通常还没有 <code>spec.nodeName</code>。</p>
@@ -787,6 +786,7 @@ kubectl describe node &lt;node&gt;</code></pre></div>
 <li><a target="_blank" rel="noopener" href="https://github.com/kubernetes/kubernetes/blob/v1.37.1/pkg/scheduler/framework/plugins/noderesources/fit.go">NodeResourcesFit</a>：资源过滤、打分与重新入队事件。</li>
 <li><a target="_blank" rel="noopener" href="https://github.com/kubernetes/kubernetes/blob/v1.37.1/pkg/registry/core/pod/storage/storage.go">Pod BindingREST</a>：正式节点分配的存储更新。</li>
 </ul>
+<h2 id="说明"><a href="#说明" class="headerlink" title="说明"></a>说明</h2><p>本文实现细节以 <strong>Kubernetes v1.37.1</strong> 官方文档与对应版本源码为基准（核验于 2026 年 10 月），文中资源数字为说明性示例，未做集群压测；其他版本与自定义调度器需对照实际源码核对。</p>
 
                 
               </div>

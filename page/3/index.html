@@ -70,7 +70,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -84,6 +84,8 @@
 
   
 <meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+<meta property="og:image" content="https://fenixc9.github.io/img/og-default.png">
+<meta name="twitter:image" content="https://fenixc9.github.io/img/og-default.png">
 </head>
 
 
@@ -317,8 +319,40 @@
             <div class="row">
               <div class="col-12 col-md-10 m-auto">
                 
-<div class="section-heading"><h2>最新文章</h2><span>108 篇记录</span></div>
+<div class="section-heading"><h2>最新文章</h2><span>111 篇记录</span></div>
 <div class="journal-list">
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-11-03">2026.11.03</time>
+      
+        <a href="/categories/AI/">AI</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/flashprove-verifiable-inference/">FlashProve 如何用零知识证明验证大模型推理</a></h2>
+      
+      <p class="journal-excerpt">Anthropic 的 FlashProve 让模型提供方证明指定权重产生了某个推理结果。本文介绍验证流程、信任边界、官方实验和当前限制。</p>
+    </div>
+    <a class="journal-arrow" href="/flashprove-verifiable-inference/" aria-label="阅读：FlashProve 如何用零知识证明验证大模型推理"><span aria-hidden="true">↗︎</span></a>
+  </article>
+
+  <article class="journal-entry">
+    <div class="journal-meta">
+      <time datetime="2026-11-03">2026.11.03</time>
+      
+        <a href="/categories/AI/">AI</a>
+      
+      
+    </div>
+    <div class="journal-content">
+      <h2><a href="/weight-space-programming-explained/">大模型能直接改写神经网络权重吗？</a></h2>
+      
+      <p class="journal-excerpt">MIT CSAIL 让 GPT-6 Astra 直接读写 Qwen3.5-0.8B 的权重，MATH-500 从 7.9% 升到 48.1%。本文拆解实验步骤、对照结果和社区质疑，并给出这条路线当前的适用范围。</p>
+    </div>
+    <a class="journal-arrow" href="/weight-space-programming-explained/" aria-label="阅读：大模型能直接改写神经网络权重吗？"><span aria-hidden="true">↗︎</span></a>
+  </article>
 
   <article class="journal-entry">
     <div class="journal-meta">
@@ -379,7 +413,7 @@
     <div class="journal-content">
       <h2><a href="/deepseek-v41-flash-architecture/">DeepSeek-V4.1-Flash 的长上下文架构设计</a></h2>
       
-      <p class="journal-excerpt">DeepSeek-V4.1-Flash 面向长上下文和输入密集型任务，重新设计了历史信息的计算、缓存与读取方式。它将 40 层语言主干分为 20 层因果编码器和 20 层解码器，并结合跨层 KV 共享、稀疏索引和有限窗口重放，降低长输入的处理与缓存成本。 本文整理官方技术报告、模型配置和参考实现中的关键设计。性能数字采</p>
+      <p class="journal-excerpt">梳理 DeepSeek-V4.1-Flash 面向长上下文与输入密集型任务的架构设计：20 层因果编码器 + 20 层解码器、跨层 KV 共享、稀疏索引与有限窗口重放。</p>
     </div>
     <a class="journal-arrow" href="/deepseek-v41-flash-architecture/" aria-label="阅读：DeepSeek-V4.1-Flash 的长上下文架构设计"><span aria-hidden="true">↗︎</span></a>
   </article>
@@ -411,7 +445,7 @@
     <div class="journal-content">
       <h2><a href="/kubernetes-large-cluster-lessons/">大规模 Kubernetes 集群的扩展经验</a></h2>
       
-      <p class="journal-excerpt">Kubernetes 集群规模增长时，瓶颈不只来自节点数量。节点心跳、对象变更、Watch 扇出、调度计算和 DNS 请求都会累积。容量规划需要同时考虑稳态负载、突发流量和故障恢复。 本文整理大规模集群的调研笔记，并结合 k8s-1m 百万节点实验讨论扩展边界。实验采用了模拟节点和定制组件；文中的方案建议需要在自己的工</p>
+      <p class="journal-excerpt">结合大规模集群负载模型与百万节点实验，梳理 Kubernetes 控制面、etcd、Watch 扇出、调度器与 DNS 在超大规模下的瓶颈和扩展经验。</p>
     </div>
     <a class="journal-arrow" href="/kubernetes-large-cluster-lessons/" aria-label="阅读：大规模 Kubernetes 集群的扩展经验"><span aria-hidden="true">↗︎</span></a>
   </article>
@@ -443,48 +477,16 @@
     <div class="journal-content">
       <h2><a href="/volcano-core-features/">Kubernetes 批处理调度器 Volcano 核心机制</a></h2>
       
-      <p class="journal-excerpt">分布式训练、MPI 和批处理作业往往由多个相互依赖的 Pod 组成。它们需要协调启动，也需要与其他团队共享有限的 GPU 和 CPU。Volcano 为 Kubernetes 提供面向批处理和高性能计算的调度能力，核心包括作业管理、Gang 调度、队列资源管理和可扩展的调度策略。</p>
+      <p class="journal-excerpt">以官方文档为依据，梳理 Kubernetes 批处理与高性能计算调度器 Volcano 的作业管理、PodGroup、Gang 调度、队列资源配额与插件策略。</p>
     </div>
     <a class="journal-arrow" href="/volcano-core-features/" aria-label="阅读：Kubernetes 批处理调度器 Volcano 核心机制"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-27">2026.10.27</time>
-      
-        <a href="/categories/AI/">AI</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/coding-training-cross-domain-generalization/">编程训练能让 Agent 泛化到其他领域吗？</a></h2>
-      
-      <p class="journal-excerpt">从代码预训练、编程强化学习和长程 Agent 训练出发，讨论跨领域迁移的可能路径、能力边界与受控实验设计。</p>
-    </div>
-    <a class="journal-arrow" href="/coding-training-cross-domain-generalization/" aria-label="阅读：编程训练能让 Agent 泛化到其他领域吗？"><span aria-hidden="true">↗︎</span></a>
-  </article>
-
-  <article class="journal-entry">
-    <div class="journal-meta">
-      <time datetime="2026-10-27">2026.10.27</time>
-      
-        <a href="/categories/AI/">AI</a>
-      
-      
-    </div>
-    <div class="journal-content">
-      <h2><a href="/multi-agent-architecture-patterns/">多 Agent 系统的常见协作模式</a></h2>
-      
-      <p class="journal-excerpt">从控制权、上下文、通信和共享状态出发，解释主流多 Agent 协作模式，对比 Claude Code、Codex、Cursor、LangGraph 等实现，并拆解 DeepSeek Harness Agent Teams 的工具层与运行时。</p>
-    </div>
-    <a class="journal-arrow" href="/multi-agent-architecture-patterns/" aria-label="阅读：多 Agent 系统的常见协作模式"><span aria-hidden="true">↗︎</span></a>
   </article>
 
 </div>
 
   <nav aria-label="navigation">
     <span class="pagination" id="pagination">
-      <a class="extend prev" rel="prev" href="/page/2/#board"><i class="iconfont icon-arrowleft"></i></a><a class="page-number" href="/">1</a><a class="page-number" href="/page/2/#board">2</a><span class="page-number current">3</span><a class="page-number" href="/page/4/#board">4</a><a class="page-number" href="/page/5/#board">5</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/#board">11</a><a class="extend next" rel="next" href="/page/4/#board"><i class="iconfont icon-arrowright"></i></a>
+      <a class="extend prev" rel="prev" href="/page/2/#board"><i class="iconfont icon-arrowleft"></i></a><a class="page-number" href="/">1</a><a class="page-number" href="/page/2/#board">2</a><span class="page-number current">3</span><a class="page-number" href="/page/4/#board">4</a><a class="page-number" href="/page/5/#board">5</a><span class="space">&hellip;</span><a class="page-number" href="/page/12/#board">12</a><a class="extend next" rel="next" href="/page/4/#board"><i class="iconfont icon-arrowright"></i></a>
     </span>
   </nav>
 

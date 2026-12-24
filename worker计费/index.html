@@ -21,18 +21,17 @@
   <meta name="author" content="fenix">
   <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
   
-    <meta name="description" content="调研日期：2026-10-09。金额均为美元，按官方公开价格估算，不含税费、汇率及第三方服务费用。本文针对普通 Workers 的 Standard 模型，不适用于 Enterprise 合同或 Workers for Platforms。  1. 核心价格Workers 的计算费用是 订阅费 + 超额请求费 + 超额 CPU 时间费，不是按服务器台数收费。[1]    项目 Workers F">
+    <meta name="description" content="梳理 Cloudflare Workers Standard 模型的计费构成：基础订阅费、请求数与 CPU 时间计费口径、免费额度及常见场景成本估算。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="【cloudflare】Cloudflare Workers 计费模型">
 <meta property="og:url" content="https://fenixc9.github.io/worker%E8%AE%A1%E8%B4%B9/index.html">
 <meta property="og:site_name" content="ByteDrift">
-<meta property="og:description" content="调研日期：2026-10-09。金额均为美元，按官方公开价格估算，不含税费、汇率及第三方服务费用。本文针对普通 Workers 的 Standard 模型，不适用于 Enterprise 合同或 Workers for Platforms。  1. 核心价格Workers 的计算费用是 订阅费 + 超额请求费 + 超额 CPU 时间费，不是按服务器台数收费。[1]    项目 Workers F">
+<meta property="og:description" content="梳理 Cloudflare Workers Standard 模型的计费构成：基础订阅费、请求数与 CPU 时间计费口径、免费额度及常见场景成本估算。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-10-09T17:37:47.000Z">
-<meta property="article:modified_time" content="2026-10-10T06:58:17.407Z">
+<meta property="article:modified_time" content="2026-12-24T06:11:13.708Z">
 <meta property="article:author" content="fenix">
-<meta property="article:tag" content="cloudflare">
-<meta property="article:tag" content="云计算">
+<meta property="article:tag" content="云原生">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -79,7 +78,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -93,6 +92,8 @@
 
   
 <meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+<meta property="og:image" content="https://fenixc9.github.io/img/og-default.png">
+<meta name="twitter:image" content="https://fenixc9.github.io/img/og-default.png">
 </head>
 
 
@@ -333,7 +334,7 @@
         
         
         
-          120 分钟
+          40 分钟
         
       </span>
     
@@ -1019,9 +1020,7 @@ Workers 月费 = 5 + 请求超额费 + CPU 超额费</code></pre></div>
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="/tags/cloudflare/" class="print-no-link">#cloudflare</a>
-      
-        <a href="/tags/%E4%BA%91%E8%AE%A1%E7%AE%97/" class="print-no-link">#云计算</a>
+        <a href="/tags/%E4%BA%91%E5%8E%9F%E7%94%9F/" class="print-no-link">#云原生</a>
       
     </div>
   

@@ -29,12 +29,10 @@
 <meta property="og:description" content="为什么开源加密量化框架 Freqtrade 中最知名的策略之一 NostalgiaForInfinity X8（v18.0.342），会显式把原生止损设为 -99%、把单文件写到 6.7 万行？本文基于源码拆解它的五大设计理念、六个独到之处，以及高胜率背后的真实代价与风险边界。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-07T16:35:00.000Z">
-<meta property="article:modified_time" content="2026-12-23T09:28:52.707Z">
+<meta property="article:modified_time" content="2026-12-24T06:11:13.696Z">
 <meta property="article:author" content="fenix">
-<meta property="article:tag" content="Freqtrade">
-<meta property="article:tag" content="交易策略">
-<meta property="article:tag" content="加密货币">
-<meta property="article:tag" content="量化">
+<meta property="article:tag" content="区块链">
+<meta property="article:tag" content="数学与量化">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -81,7 +79,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -95,6 +93,8 @@
 
   
 <meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+<meta property="og:image" content="https://fenixc9.github.io/img/og-default.png">
+<meta name="twitter:image" content="https://fenixc9.github.io/img/og-default.png">
 </head>
 
 
@@ -335,7 +335,7 @@
         
         
         
-          70 分钟
+          24 分钟
         
       </span>
     
@@ -610,13 +610,9 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="/tags/%E9%87%8F%E5%8C%96/" class="print-no-link">#量化</a>
+        <a href="/tags/%E5%8C%BA%E5%9D%97%E9%93%BE/" class="print-no-link">#区块链</a>
       
-        <a href="/tags/%E5%8A%A0%E5%AF%86%E8%B4%A7%E5%B8%81/" class="print-no-link">#加密货币</a>
-      
-        <a href="/tags/Freqtrade/" class="print-no-link">#Freqtrade</a>
-      
-        <a href="/tags/%E4%BA%A4%E6%98%93%E7%AD%96%E7%95%A5/" class="print-no-link">#交易策略</a>
+        <a href="/tags/%E6%95%B0%E5%AD%A6%E4%B8%8E%E9%87%8F%E5%8C%96/" class="print-no-link">#数学与量化</a>
       
     </div>
   

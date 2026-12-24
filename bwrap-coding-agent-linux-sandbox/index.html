@@ -21,15 +21,15 @@
   <meta name="author" content="fenix">
   <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
   
-    <meta name="description" content="Coding Agent 拿到终端权限后，怎么防止一条误操作或提示词注入删光硬盘、偷走私钥？拆解 Bubblewrap (bwrap) 的 Linux 内核隔离原理、Coding Agent 实战加固手法，以及与 Docker、Landlock、macOS Seatbelt 和 Windows 方案的横向对比。">
+    <meta name="description" content="梳理 Coding Agent 接管终端后的本地隔离边界，详解 Bubblewrap (bwrap) 的 Linux 内核隔离原理、实战加固手法，以及与 Docker、Landlock、macOS Seatbelt 和 Windows 方案的横向对比。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="用 bwrap 给 Coding Agent 做轻量沙箱">
 <meta property="og:url" content="https://fenixc9.github.io/bwrap-coding-agent-linux-sandbox/index.html">
 <meta property="og:site_name" content="ByteDrift">
-<meta property="og:description" content="Coding Agent 拿到终端权限后，怎么防止一条误操作或提示词注入删光硬盘、偷走私钥？拆解 Bubblewrap (bwrap) 的 Linux 内核隔离原理、Coding Agent 实战加固手法，以及与 Docker、Landlock、macOS Seatbelt 和 Windows 方案的横向对比。">
+<meta property="og:description" content="梳理 Coding Agent 接管终端后的本地隔离边界，详解 Bubblewrap (bwrap) 的 Linux 内核隔离原理、实战加固手法，以及与 Docker、Landlock、macOS Seatbelt 和 Windows 方案的横向对比。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-18T08:50:00.000Z">
-<meta property="article:modified_time" content="2026-12-24T06:03:25.050Z">
+<meta property="article:modified_time" content="2026-12-24T06:10:54.364Z">
 <meta property="article:author" content="fenix">
 <meta property="article:tag" content="AI">
 <meta property="article:tag" content="Agent">
@@ -82,7 +82,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -96,6 +96,8 @@
 
   
 <meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+<meta property="og:image" content="https://fenixc9.github.io/img/og-default.png">
+<meta name="twitter:image" content="https://fenixc9.github.io/img/og-default.png">
 </head>
 
 
@@ -336,7 +338,7 @@
         
         
         
-          78 分钟
+          26 分钟
         
       </span>
     
@@ -376,9 +378,6 @@
 <p>很多人第一反应是写进系统提示词，或者干脆上 Docker。但提示词约束防不住注入和幻觉，而为了每轮跑一次 <code>pytest</code> 就维护镜像、拉起容器，在本地开发里又实在太重。于是在 Linux 桌面端，包括 Claude Code、OpenAI Codex CLI 和 DeepSeek Harness 在内，主流 Coding Agent 不约而同收敛到了一个冷门但极其硬核的老工具：<strong><code>bwrap</code>（Bubblewrap）</strong>。</p>
 <span id="more"></span>
 
-<blockquote>
-<p>资料核对日期：2026 年 12 月 18 日。本文对 Linux 内核原语及 <a target="_blank" rel="noopener" href="https://github.com/containers/bubblewrap">Bubblewrap</a>、<a target="_blank" rel="noopener" href="https://docs.kernel.org/userspace-api/landlock.html">Linux Landlock</a> 机制的说明依据公开技术文档；主流 Coding Agent 的多平台沙箱选型基于截至 2026 年 12 月的公开资料与源码分析整理；冷启动耗时区间为常见工程量级估算，未在单机做独立基准压测。</p>
-</blockquote>
 <h2 id="先破除两个误解：本地沙箱到底在关谁？"><a href="#先破除两个误解：本地沙箱到底在关谁？" class="headerlink" title="先破除两个误解：本地沙箱到底在关谁？"></a>先破除两个误解：本地沙箱到底在关谁？</h2><p>聊 <code>bwrap</code> 之前，先把本地 Coding Agent 的角色关系摆正，否则后面很容易把架构想歪：</p>
 <ol>
 <li><strong>沙箱不是“事后一键还原的后悔药”，而是“执行那一刻的实时边界”。</strong> 如果脚本在运行瞬间已经把宿主机文件删掉或把私钥传到外网，事后把容器删掉重来毫无意义。</li>
@@ -704,6 +703,7 @@
 <li><strong>分清“防本机误操作”和“防多租户攻击”</strong>。<code>bwrap</code> 和裸 Docker 共享宿主机内核，保护自己电脑上项目之外的文件、拦住常见 Prompt Injection 绰绰有余；但只要涉及在云端替陌生用户运行不可信代码，必须切到 <strong>gVisor</strong> 或 <strong>Firecracker &#x2F; Kata MicroVM</strong>，不要拿共享内核的轻量容器硬扛。</li>
 <li><strong>沙箱永远不是单点，要配合进程组与环境变量清洗一起用</strong>。在调用 <code>bwrap</code> 之前，记得先把父进程内存里的 <code>process.env</code>（各类 <code>API_KEY</code>、<code>TOKEN</code>、<code>SECRET</code>）洗干净，并在超时终止时按进程组强杀，把进程、内存、文件、网络四条缝一起封严，才算真正给发疯的 AI 戴上了手铐。</li>
 </ol>
+<h2 id="说明"><a href="#说明" class="headerlink" title="说明"></a>说明</h2><p>资料核对日期为 <strong>2026 年 12 月 18 日</strong>。Linux 内核原语与 <a target="_blank" rel="noopener" href="https://github.com/containers/bubblewrap">Bubblewrap</a>、<a target="_blank" rel="noopener" href="https://docs.kernel.org/userspace-api/landlock.html">Linux Landlock</a> 机制说明依据公开文档，主流 Coding Agent 沙箱选型基于公开资料与源码分析整理；冷启动耗时为常见工程量级估算，未在单机做独立基准压测。</p>
 
                 
               </div>

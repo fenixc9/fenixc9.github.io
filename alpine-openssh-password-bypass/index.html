@@ -21,19 +21,18 @@
   <meta name="author" content="fenix">
   <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
   
-    <meta name="description" content="2026 年 11 月 5 日，Alpine Linux 发布了一则 OpenSSH 密码认证绕过公告。符合条件的机器上，攻击者只需知道一个用户名，就可能用一段很长的密码登录本来只允许密钥登录的账号。">
+    <meta name="description" content="分析 Alpine Linux 发布的 OpenSSH 密码认证绕过漏洞：musl libc 的 crypt() 错误返回值如何与无密码账号字段碰撞，以及受影响条件和修复方式。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Alpine Linux 的 OpenSSH 密码绕过漏洞">
 <meta property="og:url" content="https://fenixc9.github.io/alpine-openssh-password-bypass/index.html">
 <meta property="og:site_name" content="ByteDrift">
-<meta property="og:description" content="2026 年 11 月 5 日，Alpine Linux 发布了一则 OpenSSH 密码认证绕过公告。符合条件的机器上，攻击者只需知道一个用户名，就可能用一段很长的密码登录本来只允许密钥登录的账号。">
+<meta property="og:description" content="分析 Alpine Linux 发布的 OpenSSH 密码认证绕过漏洞：musl libc 的 crypt() 错误返回值如何与无密码账号字段碰撞，以及受影响条件和修复方式。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-11-06T03:23:00.000Z">
-<meta property="article:modified_time" content="2026-12-23T09:45:34.617Z">
+<meta property="article:modified_time" content="2026-12-24T06:11:13.685Z">
 <meta property="article:author" content="fenix">
 <meta property="article:tag" content="Linux">
-<meta property="article:tag" content="OpenSSH">
-<meta property="article:tag" content="漏洞">
+<meta property="article:tag" content="安全">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -80,7 +79,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -94,6 +93,8 @@
 
   
 <meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+<meta property="og:image" content="https://fenixc9.github.io/img/og-default.png">
+<meta name="twitter:image" content="https://fenixc9.github.io/img/og-default.png">
 </head>
 
 
@@ -334,7 +335,7 @@
         
         
         
-          12 分钟
+          4 分钟
         
       </span>
     
@@ -477,9 +478,7 @@ rc-service sshd restart</code></pre></div>
       
         <a href="/tags/Linux/" class="print-no-link">#Linux</a>
       
-        <a href="/tags/OpenSSH/" class="print-no-link">#OpenSSH</a>
-      
-        <a href="/tags/%E6%BC%8F%E6%B4%9E/" class="print-no-link">#漏洞</a>
+        <a href="/tags/%E5%AE%89%E5%85%A8/" class="print-no-link">#安全</a>
       
     </div>
   

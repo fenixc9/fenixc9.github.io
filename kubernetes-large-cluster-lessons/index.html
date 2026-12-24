@@ -21,15 +21,15 @@
   <meta name="author" content="fenix">
   <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
   
-    <meta name="description" content="Kubernetes 集群规模增长时，瓶颈不只来自节点数量。节点心跳、对象变更、Watch 扇出、调度计算和 DNS 请求都会累积。容量规划需要同时考虑稳态负载、突发流量和故障恢复。 本文整理大规模集群的调研笔记，并结合 k8s-1m 百万节点实验讨论扩展边界。实验采用了模拟节点和定制组件；文中的方案建议需要在自己的工作负载上验证。">
+    <meta name="description" content="结合大规模集群负载模型与百万节点实验，梳理 Kubernetes 控制面、etcd、Watch 扇出、调度器与 DNS 在超大规模下的瓶颈和扩展经验。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="大规模 Kubernetes 集群的扩展经验">
 <meta property="og:url" content="https://fenixc9.github.io/kubernetes-large-cluster-lessons/index.html">
 <meta property="og:site_name" content="ByteDrift">
-<meta property="og:description" content="Kubernetes 集群规模增长时，瓶颈不只来自节点数量。节点心跳、对象变更、Watch 扇出、调度计算和 DNS 请求都会累积。容量规划需要同时考虑稳态负载、突发流量和故障恢复。 本文整理大规模集群的调研笔记，并结合 k8s-1m 百万节点实验讨论扩展边界。实验采用了模拟节点和定制组件；文中的方案建议需要在自己的工作负载上验证。">
+<meta property="og:description" content="结合大规模集群负载模型与百万节点实验，梳理 Kubernetes 控制面、etcd、Watch 扇出、调度器与 DNS 在超大规模下的瓶颈和扩展经验。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-10-28T09:46:41.000Z">
-<meta property="article:modified_time" content="2026-12-23T09:28:52.721Z">
+<meta property="article:modified_time" content="2026-12-24T06:11:13.692Z">
 <meta property="article:author" content="fenix">
 <meta property="article:tag" content="Kubernetes">
 <meta property="article:tag" content="云原生">
@@ -80,7 +80,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -94,6 +94,8 @@
 
   
 <meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+<meta property="og:image" content="https://fenixc9.github.io/img/og-default.png">
+<meta name="twitter:image" content="https://fenixc9.github.io/img/og-default.png">
 </head>
 
 
@@ -334,7 +336,7 @@
         
         
         
-          29 分钟
+          10 分钟
         
       </span>
     

@@ -1,0 +1,1303 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://fenixc9.github.io/llm-kv-cache-pooling-distributed-storage/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="author" content="fenix">
+  <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
+  
+    <meta name="description" content="从 G1 到 G4 存储分层和容量算术出发，对比 3FS、Mooncake Store、LMCache、NIXL、SGLang HiCache、vLLM 分层卸载、llm-d、Dynamo KVBM、国产云厂商方案与企业并行文件系统，给出选型决策树与五个常见踩坑点。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="主流大模型推理系统的分布式存储与 KV Cache 池化">
+<meta property="og:url" content="https://fenixc9.github.io/llm-kv-cache-pooling-distributed-storage/index.html">
+<meta property="og:site_name" content="ByteDrift">
+<meta property="og:description" content="从 G1 到 G4 存储分层和容量算术出发，对比 3FS、Mooncake Store、LMCache、NIXL、SGLang HiCache、vLLM 分层卸载、llm-d、Dynamo KVBM、国产云厂商方案与企业并行文件系统，给出选型决策树与五个常见踩坑点。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-24T06:10:00.000Z">
+<meta property="article:modified_time" content="2026-12-24T06:11:13.693Z">
+<meta property="article:author" content="fenix">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="分布式存储">
+<meta property="article:tag" content="大模型">
+<meta property="article:tag" content="推理系统">
+<meta property="article:tag" content="系统设计">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>主流大模型推理系统的分布式存储与 KV Cache 池化 · ByteDrift</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+<meta property="og:image" content="https://fenixc9.github.io/img/og-default.png">
+<meta name="twitter:image" content="https://fenixc9.github.io/img/og-default.png">
+</head>
+
+
+<body>
+  
+
+  <header>
+    <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>ByteDrift</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="site-heading ">
+  
+    <p class="eyebrow">技术笔记</p>
+    <h1>主流大模型推理系统的分布式存储与 KV Cache 池化</h1>
+    
+      <div class="reading-meta">
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-24 14:10" pubdate>
+          2026年12月24日
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          14k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          39 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+</div>
+    
+  
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">主流大模型推理系统的分布式存储与 KV Cache 池化</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>2026 年主流大模型推理系统接入的“分布式存储”，九成不是拿来存模型权重的，而是把 KV Cache 从 HBM 挤到共享层。真正被选中的后端只有三档：自建全闪并行文件系统（3FS 类）、KV 语义的对象池（Mooncake Store 类），以及已有企业并行文件系统（IBM Storage Scale &#x2F; Weka &#x2F; VAST &#x2F; DDN &#x2F; Ceph）。选错的代价不是慢一点，而是“加了存储反而更慢”。</p>
+<p>把各家架构拆开看，有三层边界必须先划清：</p>
+<ul>
+<li><strong>引擎层（vLLM &#x2F; SGLang &#x2F; TensorRT-LLM）只负责提供 connector 接口和本地分层</strong>，自己不实现分布式存储。</li>
+<li><strong>KV 底座（Mooncake、LMCache、NIXL、HiCache、FlexKV）决定“缓存怎么被索引、跨节点怎么被找到”</strong>，这是与存储系统真正的接触面。</li>
+<li><strong>存储系统（3FS、IBM Storage Scale、Ceph、S3）只提供字节，不理解 KV</strong>；除 3FS 外，几乎所有存储厂商的“KV 加速”都是在存储侧订阅事件、做热点提升，而不是改语义。</li>
+</ul>
+<p>因此“推理系统用什么分布式存储”必须拆成两个独立决策：<strong>谁提供 KV 索引与传输（选 KV 底座），谁提供落地容量（选存储系统）</strong>。</p>
+<span id="more"></span>
+
+<h2 id="一页速查：谁在用哪种分布式存储"><a href="#一页速查：谁在用哪种分布式存储" class="headerlink" title="一页速查：谁在用哪种分布式存储"></a>一页速查：谁在用哪种分布式存储</h2><table>
+<thead>
+<tr>
+<th>生产系统</th>
+<th>分布式存储后端</th>
+<th>索引 &#x2F; 控制面</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>DeepSeek V3&#x2F;R1&#x2F;V4.1（自建）</strong></td>
+<td><strong>3FS</strong>（专用集群，约 100 PiB SSD、EC 10+2）</td>
+<td>自研（块 hash + 前缀 hash），GC Worker 按 LRU 清理</td>
+<td>唯一有公开推理生产数据的自建并行 FS</td>
+</tr>
+<tr>
+<td><strong>Moonshot Kimi</strong></td>
+<td><strong>Mooncake Store</strong>（节点 DRAM + SSD 组池）</td>
+<td>Mooncake Master + Transfer Engine</td>
+<td>FAST’25 论文来源，PB 级池</td>
+</tr>
+<tr>
+<td><strong>SGLang 生产（Novita AI 等）</strong></td>
+<td><strong>3FS</strong> &#x2F; Mooncake &#x2F; NIXL &#x2F; 本地文件 &#x2F; EIC</td>
+<td><strong>HiCache</strong> 三层（L1 GPU &#x2F; L2 host &#x2F; L3 共享）</td>
+<td>L3 后端可插拔，标准化的三层接口</td>
+</tr>
+<tr>
+<td><strong>vLLM 生产（新版）</strong></td>
+<td>文件系统 &#x2F; S3 对象 &#x2F; P2P 对端</td>
+<td><code>OffloadingConnector</code> + <code>TieringOffloadingSpec</code></td>
+<td>host-centric，所有 KV 经主机 DRAM</td>
+</tr>
+<tr>
+<td><strong>llm-d 1.0</strong></td>
+<td>任意 POSIX 文件系统（<strong>IBM Storage Scale</strong> 验证最充分）&#x2F; Ceph &#x2F; Mooncake</td>
+<td>Router + KV Indexer + Offloading + P2P</td>
+<td>Kubernetes 中立栈，后端可换</td>
+</tr>
+<tr>
+<td><strong>NVIDIA Dynamo</strong></td>
+<td>设计上有 G4（S3&#x2F;MinIO）</td>
+<td><strong>KVBM</strong> 四层 block 管理 + NIXL 传输</td>
+<td>截至 2026-11 G4 生态未闭合，实际用 G1–G3</td>
+</tr>
+<tr>
+<td><strong>TensorRT-LLM</strong></td>
+<td><strong>Mooncake Store</strong>（KVCMv2 connector，2026-10 合入）</td>
+<td>KVCMv2 多 layer group</td>
+<td>挂 connector 后只剩 GPU 一层</td>
+</tr>
+<tr>
+<td><strong>阿里云 &#x2F; 蚂蚁</strong></td>
+<td><strong>3FS</strong>（+ CPFS、KVCacheStore）</td>
+<td><strong>Tair KVCM</strong> 集中式元数据</td>
+<td>HiSim 仿真器可离线试算</td>
+</tr>
+<tr>
+<td><strong>腾讯</strong></td>
+<td>CPU &#x2F; 本地 SSD &#x2F; <strong>Mooncake Store</strong>（REMOTE 层）</td>
+<td><strong>FlexKV</strong> GlobalCacheEngine</td>
+<td>已进 vLLM &#x2F; Dynamo &#x2F; SGLang &#x2F; TRT-LLM</td>
+</tr>
+<tr>
+<td><strong>华为</strong></td>
+<td>本地 SSD &#x2F; NFS &#x2F; <strong>3FS</strong></td>
+<td><strong>UCM</strong> 集中式；vLLM-Ascend KV Pool</td>
+<td>Mooncake Store 仅支持 DRAM 介质</td>
+</tr>
+<tr>
+<td><strong>字节火山引擎</strong></td>
+<td>内存 + SSD 组池（EIC）</td>
+<td>去中心化 DHT</td>
+<td>与 GPU 混部纳管空闲 DRAM&#x2F;SSD</td>
+</tr>
+<tr>
+<td><strong>百度百舸</strong></td>
+<td>共享内存 + SSD</td>
+<td><strong>AttentionStore</strong> 全局索引</td>
+<td>独立进程跑在每个推理节点</td>
+</tr>
+</tbody></table>
+<p>这张表里最值得注意的事实是：<strong>3FS 和 Mooncake Store 两个开源系统覆盖了一半以上的生产架构</strong>。自研存储在这个领域几乎没有第三条路——要么做成并行文件系统（3FS），要么做成 KV 对象池（Mooncake）。</p>
+<h2 id="一、先把存储分层对齐（G1–G4-与-G3-5）"><a href="#一、先把存储分层对齐（G1–G4-与-G3-5）" class="headerlink" title="一、先把存储分层对齐（G1–G4 与 G3.5）"></a>一、先把存储分层对齐（G1–G4 与 G3.5）</h2><p>NVIDIA 在 Dynamo KVBM 中给出的 G 分层已经成为行业通用口径，各家文档（IBM&#x2F;Supermicro 参考架构、llm-d、阿里云 Tair）都在直接沿用：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>介质</th>
+<th>典型延迟量级</th>
+<th>关键性质</th>
+<th>谁在管</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>G1</strong></td>
+<td>GPU HBM</td>
+<td>百 ns</td>
+<td>最快、最贵、最小</td>
+<td>引擎的 paged allocator</td>
+</tr>
+<tr>
+<td><strong>G2</strong></td>
+<td>主机 DRAM（pinned）</td>
+<td>µs</td>
+<td>单机可见，PD 同机时够用</td>
+<td>引擎 offloading connector &#x2F; KVBM HostPool</td>
+</tr>
+<tr>
+<td><strong>G3</strong></td>
+<td>本地 NVMe</td>
+<td>百 µs</td>
+<td>单机、换机即失效</td>
+<td>KVBM DiskPool、FlexKV SSD tier</td>
+</tr>
+<tr>
+<td><strong>G3.5</strong></td>
+<td>以太网挂的池化闪存</td>
+<td>~百 µs + 网络</td>
+<td>共享 + 近 G3 延迟（新层）</td>
+<td>NVIDIA CMX（BlueField-4）</td>
+</tr>
+<tr>
+<td><strong>G4</strong></td>
+<td>共享并行 FS &#x2F; 对象存储</td>
+<td>ms 级</td>
+<td>跨副本、跨节点、持久</td>
+<td>3FS &#x2F; Storage Scale &#x2F; Weka &#x2F; VAST &#x2F; DDN &#x2F; Ceph &#x2F; S3</td>
+</tr>
+</tbody></table>
+<p>有两点非常关键：</p>
+<ol>
+<li><strong>G1–G3 有 block 语义</strong>（hash、去重、淘汰、生命周期），由引擎或 KVBM 自己管；<strong>G4 在 Dynamo 眼里是“不透明 blob 存储”</strong>，<a target="_blank" rel="noopener" href="https://github.com/ai-dynamo/dynamo/blob/main/docs/design-docs/kvbm-design.md">KVBM 设计文档</a>明确表示不关心 G4 的内部布局。存储厂商在 Dynamo 之外的创新入口，正是订阅 Event Plane（NATS&#x2F;ZMQ）做热点提升与冷数据下沉。</li>
+<li><strong>G3.5 的出现本身就是结论</strong>：G3 到 G4 之间缺一层“共享 + 低延迟 + KV 语义”。NVIDIA 用 CMX 填补这一层（定位为面向 KV cache 优化的以太网挂载闪存层，单 Pod PB 级，官方口径面向 Rubin 平台最高 5× tokens&#x2F;s、5× 能效——属厂商宣称，暂无第三方实测）。</li>
+</ol>
+<h2 id="二、为什么推理系统必须外挂存储：先算容量"><a href="#二、为什么推理系统必须外挂存储：先算容量" class="headerlink" title="二、为什么推理系统必须外挂存储：先算容量"></a>二、为什么推理系统必须外挂存储：先算容量</h2><p>不做容量算术就选型，很容易买错方向。看几个典型量级：</p>
+<ul>
+<li>200K 上下文、15 KB&#x2F;token 的 KV 占用，单请求约 3 GB；32 并发就是 <strong>93 GB</strong>，已经超过单卡 HBM。</li>
+<li>生产上单节点的 KV 工作集常见 <strong>256–448 GB</strong>，而 8×H200 的总 HBM 只有 1.1 TB，还要和模型权重共享。</li>
+<li>公开报道的 DeepSeek V4.1-Flash 生产口径：<strong>每块 GPU 约 14.4 TB 逻辑 KV</strong>，由专用 3FS 集群（约 100 PiB SSD、EC 10+2）承接，Agent 流量 TTL 3 天、Chatbot 7 天。</li>
+</ul>
+<p>所有方案本质上都在做同一件事：<strong>把“命中的前缀”从“要重算的算力”变成“要搬运的字节”</strong>。这笔账成立的前提是搬字节比重算便宜，而它是否成立取决于命中率、上下文长度以及存储层的实际有效带宽——三者都会因为“是否跨节点共享”而剧烈变化。</p>
+<h2 id="三、三条实现路线"><a href="#三、三条实现路线" class="headerlink" title="三、三条实现路线"></a>三、三条实现路线</h2>
+<div class="mermaid-diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 561.6519999999999 394.70000000000005" width="561.6519999999999" height="394.70000000000005" style="--bg:var(--body-bg-color);--fg:var(--text-color);--accent:var(--post-link-color);--muted:var(--sec-text-color);--border:var(--line-color)">
+<style>
+  .mermaid-diagram text { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  .mermaid-diagram svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="A" data-label="路线 A：引擎内单机分层">
+  <rect x="24" y="24" width="471.704" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="24" y="24" width="471.704" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="36" y="38" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">路线 A：引擎内单机分层</text>
+</g>
+<g class="subgraph" data-id="B" data-label="路线 B：独立 KV 存储池">
+  <rect x="24" y="148.9" width="240.67499999999998" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="24" y="148.9" width="240.67499999999998" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="36" y="162.9" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">路线 B：独立 KV 存储池</text>
+</g>
+<g class="subgraph" data-id="C" data-label="路线 C：共享文件系统直挂">
+  <rect x="24" y="273.8" width="513.6519999999999" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="24" y="273.8" width="513.6519999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="36" y="287.8" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">路线 C：共享文件系统直挂</text>
+</g>
+<polyline class="edge" data-from="A1" data-to="A2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="124.928,86.45 172.928,86.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A2" data-to="A3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="303.057,86.45 351.057,86.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C1" data-to="C2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="268.68199999999996,336.25 316.68199999999996,336.25" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="node" data-id="A1" data-label="G1 HBM" data-shape="rectangle">
+  <rect x="40" y="68" width="84.928" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="82.464" y="86.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G1 HBM</text>
+</g>
+<g class="node" data-id="A2" data-label="G2 主机 DRAM" data-shape="rectangle">
+  <rect x="172.928" y="68" width="130.129" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="237.9925" y="86.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G2 主机 DRAM</text>
+</g>
+<g class="node" data-id="A3" data-label="G3 本地 NVMe" data-shape="rectangle">
+  <rect x="351.057" y="68" width="128.647" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="415.3805" y="86.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">G3 本地 NVMe</text>
+</g>
+<g class="node" data-id="B1" data-label="控制面：全局前缀/块索引" data-shape="rectangle">
+  <rect x="40" y="192.9" width="208.67499999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="144.33749999999998" y="211.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">控制面：全局前缀/块索引</text>
+</g>
+<g class="node" data-id="C1" data-label="Connector（前缀 Hash 路径）" data-shape="rectangle">
+  <rect x="40" y="317.8" width="228.68199999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="154.34099999999998" y="336.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Connector（前缀 Hash 路径）</text>
+</g>
+<g class="node" data-id="C2" data-label="并行 FS / 对象存储（G4）" data-shape="rectangle">
+  <rect x="316.68199999999996" y="317.8" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="419.1669999999999" y="336.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">并行 FS / 对象存储（G4）</text>
+</g>
+</svg>
+</div>
+
+
+<h3 id="路线-A：引擎内分层卸载（G1-→-G2-→-G3，单机）"><a href="#路线-A：引擎内分层卸载（G1-→-G2-→-G3，单机）" class="headerlink" title="路线 A：引擎内分层卸载（G1 → G2 → G3，单机）"></a>路线 A：引擎内分层卸载（G1 → G2 → G3，单机）</h3><ul>
+<li><strong>vLLM</strong>：<code>OffloadingConnector</code> + <code>TieringOffloadingSpec</code>，采用 host-centric 架构——所有 KV 先落主机 DRAM，用与 TP 无关的规范布局，加速器内存按需 JIT 分配，<code>secondary_tiers</code> 可挂 fs &#x2F; obj &#x2F; p2p。</li>
+<li><strong>KVBM（Dynamo）</strong>：BlockPool 分为 Active &#x2F; Inactive &#x2F; Reset 三区，块状态机走 <code>Reset → Partial → Complete → Registered</code>，<code>RegistrationHandle</code> 析构即回收，去重依赖 sequence &#x2F; positional-lineage hash。</li>
+<li><strong>TensorRT-LLM 是典型反例</strong>：一旦挂上 KV connector，<code>host_cache_size</code> &#x2F; <code>disk_cache_size</code> 设大于 0 会直接启动失败，<code>enable_kv_pool_rebalance</code> 被静默忽略——也就是说 connector 体系里只剩 GPU 一层，G2&#x2F;G3 归 KVBM 那条路线，两条路径不能混着算。</li>
+</ul>
+<h3 id="路线-B：独立-KV-存储池（内容寻址-跨节点）"><a href="#路线-B：独立-KV-存储池（内容寻址-跨节点）" class="headerlink" title="路线 B：独立 KV 存储池（内容寻址 + 跨节点）"></a>路线 B：独立 KV 存储池（内容寻址 + 跨节点）</h3><p>代表系统包括 Mooncake Store、Tair KVCache KVCM、FlexKV、LMCache（多进程 L2 模式）、火山 EIC、百度百舸 AttentionStore、华为 UCM、vLLM-Ascend KV Pool。共同架构都是<strong>控制面与数据面分离</strong>：</p>
+<ul>
+<li><strong>控制面</strong>：全局块索引 &#x2F; 前缀树 &#x2F; 元数据服务（Mooncake Master、KVCM、AttentionStore 全局索引、FlexKV 的 GMS）；</li>
+<li><strong>数据面</strong>：RDMA 直传，元数据不进入 I&#x2F;O 关键路径（Mooncake 明确强调 master 永远不在数据通路上）。</li>
+</ul>
+<h3 id="路线-C：共享文件系统-Connector（G4-直挂）"><a href="#路线-C：共享文件系统-Connector（G4-直挂）" class="headerlink" title="路线 C：共享文件系统 + Connector（G4 直挂）"></a>路线 C：共享文件系统 + Connector（G4 直挂）</h3><p>代表系统包括 3FS（SGLang HiCache &#x2F; LMCache hf3fs &#x2F; vLLM FS tier）、IBM Storage Scale（llm-d FS backend）、Ceph、JuiceFS、S3。存储侧完全不理解 KV，只靠文件名或路径承载前缀哈希；优势是 POSIX 生态成熟、容量可扩展到百 PB，代价是每次读都是文件&#x2F;对象 I&#x2F;O 加客户端缓存，尾延迟方差更大。</p>
+<h2 id="四、逐个拆解主流系统"><a href="#四、逐个拆解主流系统" class="headerlink" title="四、逐个拆解主流系统"></a>四、逐个拆解主流系统</h2><h3 id="4-1-DeepSeek-3FS：唯一有公开推理生产数据的自建并行-FS"><a href="#4-1-DeepSeek-3FS：唯一有公开推理生产数据的自建并行-FS" class="headerlink" title="4.1 DeepSeek 3FS：唯一有公开推理生产数据的自建并行 FS"></a>4.1 DeepSeek 3FS：唯一有公开推理生产数据的自建并行 FS</h3><ul>
+<li><strong>架构</strong>：etcd&#x2F;ZK 选主 + <strong>无状态元数据</strong>（全量元数据落 FoundationDB，靠 SSI 事务保目录语义）+ 存储服务（每节点多块 NVMe，<strong>CRAQ 链式复制</strong>，写走链、读可打任意副本）+ 客户端。文件切定长 chunk 分散到多条 chain，生产 stripe&#x3D;200，客户端取一次 inode 布局后自行计算位置，元数据不进 I&#x2F;O 关键路径。</li>
+<li><strong>接口</strong>：FUSE（POSIX 子集）+ 原生 <strong>USRBIO</strong>（<code>hf3fs_iov</code> 共享内存 + <code>IoR</code> 环形队列，仿 <code>io_uring</code>，零拷贝、绕开 FUSE 单次 I&#x2F;O 上限）。无对象接口、无快照、无配额。</li>
+<li><strong>性能（<a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/3FS">官方仓库</a> benchmark）</strong>：180 存储节点（2×200 Gbps IB、16×14 TiB NVMe）+ 500 客户端，聚合并发读 <strong>6.6 TiB&#x2F;s</strong>；GraySort 110.5 TiB &#x2F; 30 分 14 秒（约 <strong>3.66 TiB&#x2F;min</strong>）；<strong>KVCache 场景单客户端峰值读 40 GiB&#x2F;s</strong>（1×400 Gbps NIC）。</li>
+<li><strong>KV 适配</strong>：SGLang HiCache 内置 <code>hf3fs</code> 后端，LMCache 有 <code>hf3fs</code> L2 adapter，阿里云 Tair 团队也贡献了 4K 随机读优化、RDMA 负载均衡、GDR 零拷贝与 K8s Operator。</li>
+<li><strong>生产案例</strong>：Novita AI 采用 SGLang HiCache + 3FS 后，缓存命中率从 40% 提升至 80%、平均 TTFT 下降 56%、QPS 翻倍（出自 <a target="_blank" rel="noopener" href="https://www.lmsys.org/blog/2025-09-10-sglang-hicache/">LMSYS 博客</a>，合作方自述）。</li>
+<li><strong>硬坑</strong>：<strong>FUSE 路径实测只有约 40 万次 4 KiB 读&#x2F;秒，加并发也上不去</strong>（自旋锁竞争）。想拿到 40 GiB&#x2F;s 必须走 USRBIO，这是“买了硬件不等于拿到带宽”的典型例子。</li>
+</ul>
+<h3 id="4-2-Mooncake-Store：KV-原生的分布式对象池"><a href="#4-2-Mooncake-Store：KV-原生的分布式对象池" class="headerlink" title="4.2 Mooncake Store：KV 原生的分布式对象池"></a>4.2 Mooncake Store：KV 原生的分布式对象池</h3><ul>
+<li><strong>形态</strong>：Master 负责对象空间分配、元数据与驱逐（租户配额、软&#x2F;硬 pin、lease）；每个 Client 同时是 store server，把本机 DRAM（可选 SSD）贡献成 segment；传输走 Transfer Engine（多网卡 GPUDirect RDMA 池化、条带化并行）。</li>
+<li><strong>接口</strong>：<code>Put/Get/Remove</code> 对象 API（C++&#x2F;Python&#x2F;Rust&#x2F;HTTP），<strong>不是 POSIX</strong>。Put 后不可变、Get 保证完整。</li>
+<li><strong>性能（<a target="_blank" rel="noopener" href="https://www.usenix.org/system/files/fast25-qin.pdf">FAST’25 论文</a>）</strong>：40 GB 传输（约 LLaMA3-70B &#x2F; 128K 上下文的 KV 量）在 4×200 Gbps 下达 <strong>87 GB&#x2F;s</strong>、8×400 Gbps 下达 <strong>190 GB&#x2F;s</strong>，约为 TCP 方案的 2.4× &#x2F; 4.6×；全局池 PB 级、数千节点、日均超千亿 token；有效请求容量提升 59%–498%。相比单机本地缓存，hit rate 高 <strong>2.36×</strong>，带来最高 <strong>48%</strong> 的 Prefill 计算时间节省。</li>
+<li><strong>生态</strong>：已接入 vLLM（<code>MooncakeStoreConnector</code>）、SGLang、LMDeploy、TensorRT-LLM（<a target="_blank" rel="noopener" href="https://github.com/NVIDIA/TensorRT-LLM/pull/19171">PR #19171</a>，2026-10 合入 KVCMv2，各 rank 出借 <code>segment_size</code> 主机内存汇成内容寻址池）和 NIXL。</li>
+<li><strong>两个部署坑</strong>：① Master 本身需配 etcd HA 或 SubMaster 分片防单点；② <strong>Transfer Engine 还需要独立的 etcd&#x2F;Redis 做 peer discovery</strong>，Master 并不自动包含它（新版已补充 <code>P2PHANDSHAKE</code>、Master 内嵌 HTTP 元数据服务及 <code>MC_METADATA_HTTP_TOKEN</code> 鉴权）。</li>
+</ul>
+<h3 id="4-3-LMCache：连接器全家桶，不是存储"><a href="#4-3-LMCache：连接器全家桶，不是存储" class="headerlink" title="4.3 LMCache：连接器全家桶，不是存储"></a>4.3 LMCache：连接器全家桶，不是存储</h3><p>LMCache 的核心价值是把“一套 KV 缓存对接十几种后端”的适配工作收敛掉。其后端覆盖 NIXL &#x2F; Native NIXL、FileSystem、Raw Block（Rust）、Mooncake Store、HF3FS、RESP（Redis&#x2F;Valkey）、Aerospike、S3、DAX、WQS 与自定义 plugin；多进程模式下 L2 可独立运行并支持配额（<code>lmcache quota</code>）与跨实例共享。</p>
+<p><a target="_blank" rel="noopener" href="https://docs.lmcache.ai/mp/l2_storage/hf3fs.html">HF3FS adapter</a> 有个很实用的工程细节：<code>shard_dirs: true</code> 时把文件路径拆成 <code>&lt;base&gt;/3f/a2/&lt;model&gt;@0x&lt;rank&gt;@&lt;group&gt;@&lt;hash&gt;.data</code>，每个子目录一把锁，不同子目录可并行写。但布局必须在填充缓存前敲定——connector 只认自己布局写出的文件，中途改布局等于全量缓存失效。</p>
+<h3 id="4-4-NIXL：只是传输层，绝不是存储层"><a href="#4-4-NIXL：只是传输层，绝不是存储层" class="headerlink" title="4.4 NIXL：只是传输层，绝不是存储层"></a>4.4 NIXL：只是传输层，绝不是存储层</h3><p><a target="_blank" rel="noopener" href="https://github.com/ai-dynamo/nixl">NIXL</a> v1.5.2 定位为点对点数据传输库，支持 VRAM &#x2F; DRAM &#x2F; FILE &#x2F; OBJ &#x2F; BLK 五种内存类型，后端覆盖 UCX（RoCE&#x2F;IB&#x2F;TCP）、Libfabric、GDS（cuFile）、POSIX（<code>io_uring</code> &#x2F; <code>linux_aio</code>）、HF3FS、OBJ（S3 &#x2F; S3_CRT &#x2F; S3-RDMA）、Azure Blob、DDN、Mooncake Transfer Engine、DOCA GPUNetIO 和 UCCL-P2P，Python 默认只启用 <code>[&#39;UCX&#39;]</code>。</p>
+<p><strong>它不做索引、不做去重、不做淘汰、不做冷却</strong>——这些属于 KVBM &#x2F; KVCM &#x2F; Mooncake Store。把“用 NIXL 接上共享存储”当成“拿到了分层缓存”，是 2026 年最常见的认知误区之一。</p>
+<h3 id="4-5-SGLang-HiCache：标准化的三层缓存接口"><a href="#4-5-SGLang-HiCache：标准化的三层缓存接口" class="headerlink" title="4.5 SGLang HiCache：标准化的三层缓存接口"></a>4.5 SGLang HiCache：标准化的三层缓存接口</h3><p><a target="_blank" rel="noopener" href="https://docs.sglang.io/docs/advanced_features/hicache_design">SGLang HiCache</a> 把层级切分为 L1 GPU &#x2F; L2 host &#x2F; <strong>L3 共享外部存储（仅 L3 跨实例共享）</strong>，L3 可插拔对接 3FS、Mooncake、NIXL、本地文件与火山引擎 EIC。公开案例包括 Novita AI（Qwen3-Coder-480B，25K+ token，约 8 轮，TTFT −56%、吞吐 ×2、命中率 40%→80%）以及蚂蚁集团（DeepSeek-R1-671B，PD 分离在线通用问答，命中时 TTFT 相比全量重算降 84%）。</p>
+<p>更重要的是它的分层抽象：L1&#x2F;L2 由引擎内管，L3 面向外部后端开放，这一边界后来被 vLLM 的 tiered offloading 和 llm-d 事实上对齐了。</p>
+<h3 id="4-6-vLLM：Host-Centric-分层卸载设计"><a href="#4-6-vLLM：Host-Centric-分层卸载设计" class="headerlink" title="4.6 vLLM：Host-Centric 分层卸载设计"></a>4.6 vLLM：Host-Centric 分层卸载设计</h3><p>vLLM 自身不造分布式存储，而是通过 <code>KVConnectorBase</code> 承接外部生态（<code>MooncakeStoreConnector</code>、<code>FlexKVConnectorV1</code>、<code>LMCacheConnectorV1</code>、<code>NixlConnector</code>、<code>OffloadingConnector</code>）。</p>
+<p>其中自 v0.22 引入的 <a target="_blank" rel="noopener" href="https://vllm-project.github.io/2026/09/10/tiered-kv-offloading.html"><code>OffloadingConnector</code> + <code>TieringOffloadingSpec</code></a> 是目前最值得细读的分层设计：</p>
+<ul>
+<li><strong>所有 KV 必经主机 DRAM</strong>，二级层（<code>fs</code> &#x2F; <code>obj</code> &#x2F; <code>p2p</code>）只从主机副本读写，永不触碰加速器内存。这换来四个工程收益：<strong>加速器内存尽早释放</strong>（Host copy 完成即释放，不必等二级写完）、<strong>重载时才 JIT 分配</strong>、<strong>合并 I&#x2F;O</strong>（例如 TP&#x3D;8 的 8 个分片合成大 I&#x2F;O）、<strong>规范布局</strong>（每 page 存一层的一个 block，跨 TP rank 的 KV head 聚成连续区，<strong>TP&#x3D;2 与 TP&#x3D;4 的节点产出完全相同的 host chunk，可直接互认</strong>）。</li>
+<li><strong>主机层是真正的 LRU&#x2F;ARC 缓存，而不是 staging buffer</strong>：命中直接从主机返回，满容量才驱逐。</li>
+<li><strong>三种二级层</strong>：<code>fs</code>（content-addressed 文件名，共享挂载点即共享）、<code>obj</code>（S3 兼容，经 NIXL）、<code>p2p</code>（ZMQ 协调 + NIXL RDMA，全程 host-to-host，由上层编排如 llm-d 决定从哪个 peer 拉）。</li>
+<li><strong>极简外置接口</strong>：只有 <code>lookup / submit_store / submit_load / get_finished_jobs</code> 四个方法，构造时拿到共享 host 区的 <code>memoryview</code>，零拷贝零序列化，并可通过 <code>module_path</code> 挂载外置实现而不改 vLLM 代码。</li>
+<li><strong>可复现拐点测试</strong>：Qwen3.6-35B-A3B &#x2F; 2×H100 &#x2F; TP&#x3D;2、12K 初始 prompt + 每轮 4K × 8 轮、最大并发 64、仅测 Prefill 吞吐、本地 NVMe fs backend。结果按会话数清晰分成三段：<strong>约 64 个会话以内</strong> HBM 装得下，各方案接近；<strong>64–128 个会话</strong> HBM 满，不卸载吞吐断崖，CPU 卸载扛得住；<strong>超过 128 个会话</strong> CPU 也满，<strong>只有存储层能维持高命中率，吞吐超过其他方案 2 倍以上</strong>。</li>
+<li><strong>生产集成两点细节</strong>：① <strong>KV Events</strong>——chunk 在层间存取和驱逐时发出结构化事件，供 llm-d &#x2F; Dynamo 做缓存感知路由；② <strong>混合模型统一抽象</strong>——把 full attention &#x2F; sliding window &#x2F; MLA &#x2F; Mamba 统一成“每 chunk 固定字节”，滑动窗口只重载窗口内 token，Mamba 状态随 KV 一起卸载。</li>
+</ul>
+<p>代价同样清晰：G2 成为必经路径，Host→Device 拷贝绕不过去；P2P 走 host-to-host 也意味着拿不到 GPU-to-GPU 直传的最低延迟。</p>
+<h3 id="4-7-llm-d：Kubernetes-中立栈的-KV-四件套"><a href="#4-7-llm-d：Kubernetes-中立栈的-KV-四件套" class="headerlink" title="4.7 llm-d：Kubernetes 中立栈的 KV 四件套"></a>4.7 llm-d：Kubernetes 中立栈的 KV 四件套</h3><p><a target="_blank" rel="noopener" href="https://llm-d.ai/docs/architecture/kv-management/kv-offloader">llm-d 1.0</a> 将 KV 管理拆成四个可独立替换的组件：<strong>前缀感知路由</strong>、<strong>KV Indexer</strong>（全局索引）、<strong>KV Offloading</strong>（connector 抽象）和 <strong>P2P KV Sharing</strong>。</p>
+<p>由 IBM 研究员实现的 <a target="_blank" rel="noopener" href="https://llm-d.ai/blog/native-kv-cache-offloading-to-any-file-system-with-llm-d">原生 FS backend</a> 在 Llama-3.1-70B &#x2F; 4×H100 下测得单请求 TTFT 相比重算最高 <strong>16.8×</strong> 加速。文章里有一句很清醒的限定——<strong>storage is slower than DRAM, with some exceptions</strong>：存储的价值不是替代 G1&#x2F;G2，而是在工作集超过内存容量后防止吞吐崩塌。</p>
+<h3 id="4-8-NVIDIA-Dynamo-KVBM：设计完整，G4-尚未闭合"><a href="#4-8-NVIDIA-Dynamo-KVBM：设计完整，G4-尚未闭合" class="headerlink" title="4.8 NVIDIA Dynamo KVBM：设计完整，G4 尚未闭合"></a>4.8 NVIDIA Dynamo KVBM：设计完整，G4 尚未闭合</h3><p><a target="_blank" rel="noopener" href="https://docs.nvidia.com/dynamo/v1.6.1/reference/components/kvbm-configuration">KVBM</a> 具备 G1–G4 四层设计，G3 支持 <code>use_gds = true</code> 绕开 CPU bounce buffer，但截至 2026-11 落地时必须留意三个现实边界：</p>
+<ul>
+<li>G4 的 Mooncake 后端 PR（#9786）尚未合并；</li>
+<li>NIXL 对象存储后端尚未实现（代码内直接返回未实现错误）；</li>
+<li>部分文档列出的 <code>DYN_KVBM_OBJECT_*</code> 环境变量存在未注册导致配置静默失效的问题（PR #14012）；且 KVBM 面向 vLLM 路径，TensorRT-LLM 已拆至 KVCMv2。</li>
+</ul>
+<p>因此现阶段评估 KVBM，建议按 <strong>G1–G3 可用</strong> 来做规划，不要把 G4 当成开箱即用的能力。</p>
+<h3 id="4-9-国内云厂商方案：核心卖点在控制面与一体栈"><a href="#4-9-国内云厂商方案：核心卖点在控制面与一体栈" class="headerlink" title="4.9 国内云厂商方案：核心卖点在控制面与一体栈"></a>4.9 国内云厂商方案：核心卖点在控制面与一体栈</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>控制面</th>
+<th>存储后端</th>
+<th>关键备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>阿里云 Tair KVCache（KVCM + HiSim）</strong></td>
+<td>集中式全局 KV 元数据（<code>lru</code>&#x2F;<code>random_lru</code>&#x2F;<code>leaf_aware_lru</code> + TTL，block_keys 与 token_ids 双寻址，前缀依赖感知淘汰）</td>
+<td>HBM → 主机内存 → 3FS（另配 CPFS &#x2F; KVCacheStore）</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/alibaba/tair-kvcache">KVCM 与 HiSim</a> 已 Apache-2.0 开源；HiSim 离线仿真器误差与成本比为厂商口径</td>
+</tr>
+<tr>
+<td><strong>腾讯 FlexKV</strong></td>
+<td>GlobalCacheEngine：RadixTree 前缀匹配 + mempool 逻辑 LRU（不搬数据）；节点本地快照 + GMS（Redis）定期重建</td>
+<td>CPU &#x2F; 本地 SSD（<code>io_uring</code> + GDS）&#x2F; 远程（Mooncake Store）</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/taco-project/FlexKV">已开源</a>并进 vLLM&#x2F;Dynamo&#x2F;SGLang&#x2F;TRT-LLM；远程读仍需经 CPU，尚无 Store→GPU 直通</td>
+</tr>
+<tr>
+<td><strong>华为 UCM</strong></td>
+<td>集中式元数据（定位免亲和调度、兼容 PD 分离）</td>
+<td>本地 SSD &#x2F; NFS &#x2F; 3FS</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/ModelEngine-Group/unified-cache-management">已开源</a>；vLLM-Ascend 下 <code>AscendStoreConnector</code> 接 Mooncake Store 目前仅支持 DRAM 介质</td>
+</tr>
+<tr>
+<td><strong>火山引擎 EIC</strong></td>
+<td>去中心化 DHT，数据面与元数据面解耦，支持 Namespace 级沉降与回热</td>
+<td>内存 + SSD 组池，与 GPU 混部纳管空闲 DRAM&#x2F;SSD</td>
+<td>支持内核 TCP &#x2F; 用户态 TCP &#x2F; RDMA &#x2F; GDRDMA，兼容 SGLang HiCache 与 vLLM（<a target="_blank" rel="noopener" href="https://www.volcengine.com/docs/85848">文档</a>）</td>
+</tr>
+<tr>
+<td><strong>百度百舸 AttentionStore</strong></td>
+<td>每节点独立进程维护全局 BlockHash 索引与介质视图，并将命中率纳入调度决策</td>
+<td>共享内存 + SSD</td>
+<td>本地索引表支持重启秒级恢复；加速倍数为厂商口径</td>
+</tr>
+</tbody></table>
+<p>差异很明确：国内云厂商倾向在开源引擎外自建“全局元数据 + 缓存感知调度 + 商业存储”的一体化控制面，开源社区则更偏向统一 connector 与分层接口。</p>
+<h3 id="4-10-企业并行文件系统"><a href="#4-10-企业并行文件系统" class="headerlink" title="4.10 企业并行文件系统"></a>4.10 企业并行文件系统</h3><table>
+<thead>
+<tr>
+<th>产品</th>
+<th>KV 集成方式</th>
+<th>公开数字（均为厂商自测，条件不同不可横比）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IBM Storage Scale</strong></td>
+<td>llm-d 原生 FS backend 首选验证平台；另有 <a target="_blank" rel="noopener" href="https://www.supermicro.com/solutions/validated-design/IBM-Storage-Scale-ECE--NVIDIA-Dynamo--SpectrumX--SMCI-Petascale.pdf">ECE + Dynamo + NIXL + Supermicro 参考架构</a></td>
+<td>llm-d 单请求 TTFT 最高 16.8×；参考架构 130K token 下 TTFT 56×（0.193–0.57 s vs 32.14 s 重算）、实测读 315 GB&#x2F;s、单客户端 80 GB&#x2F;s</td>
+</tr>
+<tr>
+<td><strong>Weka</strong></td>
+<td>Augmented Memory Grid，经 NeuralMesh 扩展至 PB 级持久内存缓存</td>
+<td>容量约为单机 DRAM 增量 1000×、token 吞吐 6.5×、长上下文并发会话 10×</td>
+</tr>
+<tr>
+<td><strong>VAST Data</strong></td>
+<td>DASE + VUA（已并入 LMCache GDS backend），并向 BlueField-4 &#x2F; CMX 演进</td>
+<td>S3&#x2F;TCP 路径 2×RTX PRO 6000 峰值读 9.79 GB&#x2F;s、token 吞吐 6.2×</td>
+</tr>
+<tr>
+<td><strong>DDN Infinia</strong></td>
+<td>官方 KV benchmark</td>
+<td>112K 上下文下 2.1 s 加载 vs 57 s 重算（约 27×）</td>
+</tr>
+</tbody></table>
+<p>阅读厂商数字时务必看清上下文长度和指标口径：DDN 测的是 112K、IBM 测的是 130K、VAST 报的是 token 吞吐、Weka 报的是容量倍数，直接横比没有意义。</p>
+<h3 id="4-11-Ceph-JuiceFS-S3：可用，但定位是-G4"><a href="#4-11-Ceph-JuiceFS-S3：可用，但定位是-G4" class="headerlink" title="4.11 Ceph &#x2F; JuiceFS &#x2F; S3：可用，但定位是 G4"></a>4.11 Ceph &#x2F; JuiceFS &#x2F; S3：可用，但定位是 G4</h3><ul>
+<li><strong>Ceph</strong>：不是为 KV 设计的，瓶颈在 MDS 元数据路径（海量小对象 <code>create/stat</code> 容易打满默认单 active MDS）、RADOS + Messenger 多跳路径，以及默认 EC&#x2F;压缩下的写放大。但已有 <a target="_blank" rel="noopener" href="https://github.com/llm-d/llm-d/blob/main/guides/hyperconverged-cephfs/benchmark-results/vllm-qwen3.6-35b-a3b-h100/README.md">llm-d 社区第三方实测</a>：Rook + Ceph 19.2.4、21 块 NVMe OSD、单副本池、8 台模型服务 512 并发，加 CephFS 后 RPS 从 4.12 升至 7.48（<strong>+81.5%</strong>），TTFT p50 从 46.3 s 降至 11.2 s；调优后单节点读达 <strong>22.6 GB&#x2F;s</strong>（未调优仅约 2 GB&#x2F;s）。</li>
+<li><strong>JuiceFS</strong>：数据面始终在对象存储，元数据外置 Redis&#x2F;TiKV&#x2F;DB&#x2F;FDB，Slice 追加写以绕开对象存储原地改限制。<strong>非常适合训练数据、Checkpoint 与模型仓库，但不适合对尾延迟敏感的 KV</strong>。</li>
+<li><strong>S3 &#x2F; OSS</strong>：标准对象存储 RTT 在数十 ms 级且按请求计费。用于 KV 只有两条可行路径：<strong>S3 Express One Zone（同 AZ，&lt;10 ms 首字节）</strong>，或者 <strong>GPU-Direct 对象路径</strong>（如 NIXL OBJ &#x2F; cuObject RDMA 直落显存，235K 上下文下 TTFT 837 ms vs 11,223 ms 重算）。</li>
+</ul>
+<h2 id="五、横向对比"><a href="#五、横向对比" class="headerlink" title="五、横向对比"></a>五、横向对比</h2><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>类型</th>
+<th>一致性</th>
+<th>延迟量级</th>
+<th>吞吐量级</th>
+<th>KV 适配度</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>3FS</strong></td>
+<td>并行 FS（自管 NVMe）</td>
+<td>强一致（CRAQ + FDB SSI）</td>
+<td>µs 级 RDMA</td>
+<td>6.6 TiB&#x2F;s 聚合读；KVCache 40 GiB&#x2F;s&#x2F;客户端</td>
+<td>★★★★★</td>
+<td>自建 IB&#x2F;RoCE 全闪集群</td>
+</tr>
+<tr>
+<td><strong>Mooncake Store</strong></td>
+<td>分布式 KV 对象池</td>
+<td>强一致（Put 不可变）</td>
+<td>十~百 µs</td>
+<td>87 &#x2F; 190 GB&#x2F;s（4×200G &#x2F; 8×400G）</td>
+<td>★★★★★</td>
+<td>PB 级 KV 池，多框架接入</td>
+</tr>
+<tr>
+<td><strong>LMCache</strong></td>
+<td>多后端连接器框架</td>
+<td>随后端</td>
+<td>随后端</td>
+<td>随后端</td>
+<td>★★★★☆</td>
+<td>任意推理栈 L2&#x2F;L3 适配</td>
+</tr>
+<tr>
+<td><strong>NIXL</strong></td>
+<td>点对点传输库</td>
+<td>不适用</td>
+<td>µs 级</td>
+<td>随后端</td>
+<td>★★☆☆☆</td>
+<td>Dynamo &#x2F; TRT-LLM &#x2F; vLLM 数据面</td>
+</tr>
+<tr>
+<td><strong>SGLang HiCache</strong></td>
+<td>三层缓存框架</td>
+<td>随 L3 后端</td>
+<td>L1&#x2F;L2 µs，L3 随后端</td>
+<td>随后端</td>
+<td>★★★★★</td>
+<td>SGLang 生产分层</td>
+</tr>
+<tr>
+<td><strong>KVBM（Dynamo）</strong></td>
+<td>四层 block 管理器</td>
+<td>随 G4 后端</td>
+<td>G2 µs &#x2F; G3 百 µs &#x2F; G4 ms</td>
+<td>G3 单盘 3–7 GB&#x2F;s</td>
+<td>★★★☆☆</td>
+<td>NVIDIA 栈（当前 G1–G3）</td>
+</tr>
+<tr>
+<td><strong>IBM Storage Scale</strong></td>
+<td>商业并行 FS</td>
+<td>强一致（POSIX）</td>
+<td>ms 级</td>
+<td>315 GB&#x2F;s 读，80 GB&#x2F;s&#x2F;客户端</td>
+<td>★★★★☆</td>
+<td>llm-d 企业参考栈</td>
+</tr>
+<tr>
+<td><strong>Ceph（CephFS）</strong></td>
+<td>开源统一存储</td>
+<td>强一致</td>
+<td>ms~十 ms</td>
+<td>调优后 22.6 GB&#x2F;s&#x2F;节点</td>
+<td>★★★☆☆</td>
+<td>已有 Ceph 的私有云 G4</td>
+</tr>
+<tr>
+<td><strong>JuiceFS</strong></td>
+<td>云原生 FS</td>
+<td>强一致</td>
+<td>ms 级</td>
+<td>受对象存储限制</td>
+<td>★★★☆☆</td>
+<td>训练数据 &#x2F; Checkpoint &#x2F; G4</td>
+</tr>
+<tr>
+<td><strong>S3 &#x2F; OSS</strong></td>
+<td>对象存储</td>
+<td>强一致（新对象）</td>
+<td>标准数十 ms；Express &lt;10 ms</td>
+<td>受并发连接限制</td>
+<td>★★☆☆☆</td>
+<td>离线预热或 Express &#x2F; GDS</td>
+</tr>
+</tbody></table>
+<h2 id="六、选型决策树"><a href="#六、选型决策树" class="headerlink" title="六、选型决策树"></a>六、选型决策树</h2><p>按顺序判断，命中即止：</p>
+<ol>
+<li><strong>工作集能装进单节点主机 DRAM（256 GiB–1 TiB）？</strong> → 先用 G2（vLLM <code>OffloadingConnector</code> &#x2F; KVBM HostPool），不要急着上分布式 FS。</li>
+<li><strong>已有 IB&#x2F;RoCE 全闪集群，且需要 POSIX 语义？</strong> → <strong>3FS</strong>（必须走 USRBIO，避开 FUSE）。</li>
+<li><strong>需要纯 KV 对象语义、PB 级共享池和多框架接入？</strong> → <strong>Mooncake Store</strong>（规划好 Master HA 与 Transfer Engine 的 etcd）。</li>
+<li><strong>希望在 Kubernetes 上保持中立、需要前缀感知路由与可插拔后端？</strong> → <strong>llm-d</strong>（FS backend 打底，Mooncake&#x2F;NIXL 增强）。</li>
+<li><strong>NVIDIA 全栈路线？</strong> → <strong>Dynamo KVBM（G1–G3）+ TRT-LLM KVCMv2</strong>，G4 先用现成 S3 直连或观察 CMX 成熟度。</li>
+<li><strong>已有 Ceph 且有富余 NVMe？</strong> → Rook CephFS 可做 G4，但必须调优 PG 数、单副本池、网络分离与 OSD 并发，否则吞吐会掉一个数量级。</li>
+<li><strong>无 RDMA 运维能力也不愿自管 NVMe？</strong> → JuiceFS 或云对象存储，明确定位为 G4 并接受 ms 级路径；若延迟敏感则仅考虑同 AZ 的 S3 Express One Zone 或 GPU-Direct 对象路径。</li>
+<li><strong>做 PD 分离？</strong> → P&#x2F;D 同机时 G3 本地 NVMe 最快；<strong>跨节点 P&#x2F;D 必须配 G4 或高速共享池</strong>，否则拉取开销会吞掉分离收益。</li>
+<li><strong>仅用于训练数据与 Checkpoint？</strong> → JuiceFS 或 3FS，<strong>不要和 KV 混在同一个存储池</strong>，两者 I&#x2F;O 模型正好相反。</li>
+</ol>
+<h2 id="七、最容易踩的五个坑"><a href="#七、最容易踩的五个坑" class="headerlink" title="七、最容易踩的五个坑"></a>七、最容易踩的五个坑</h2><ol>
+<li><strong>用 FUSE 路径跑 KV Cache</strong>：3FS 的 FUSE 路径约 40 万次 4 KiB 读&#x2F;秒且加并发不涨，CephFS 未调优只有约 2 GB&#x2F;s。“买了硬件”不等于“拿到带宽”。</li>
+<li><strong>把 G4 当 G2 用</strong>：vLLM 实测划出了很清楚的边界——约 64 会话以内靠 HBM、64–128 会话靠 CPU DRAM、超过 128 会话 CPU 满载后存储层才反超 2 倍以上。低并发强上 G4，只会更慢。判断是否需要 G4 的标尺是<strong>同时在线会话数 × 单会话上下文长度</strong>，而不是 QPS。</li>
+<li><strong>忽略元数据与控制面这“第二个系统”</strong>：3FS 依赖 FoundationDB，Mooncake Transfer Engine 依赖独立 etcd&#x2F;Redis，CephFS MDS 默认单 active。KV 负载是海量小对象加高频 <code>create/stat</code>，元数据面往往先于数据面崩溃，压测时必须单独盯元数据 QPS 与尾延迟。</li>
+<li><strong>把 NIXL &#x2F; LMCache 当成存储系统</strong>：它们只解决传输和连接，索引、去重、淘汰、冷却在上一层。</li>
+<li><strong>把不同条件的厂商倍数当可比指标</strong>：唯一靠谱的决策依据，是在自己的真实上下文长度与并发下复测，并且重点看 P99 而非均值。</li>
+</ol>
+<h2 id="口径与证据分级说明"><a href="#口径与证据分级说明" class="headerlink" title="口径与证据分级说明"></a>口径与证据分级说明</h2><p>本文资料核对截至 <strong>2026 年 11 月</strong>，文中不同来源的数据可靠度区分如下：</p>
+<ul>
+<li><strong>可复现（官方 benchmark &#x2F; 论文 &#x2F; 开源代码）</strong>：3FS 6.6 TiB&#x2F;s 与 40 GiB&#x2F;s、Mooncake FAST’25 论文数字（87 &#x2F; 190 GB&#x2F;s、2.36× hit rate、48% Prefill 节省）、NIXL v1.5.2 后端矩阵、KVBM 设计与 PR 状态、vLLM tiered offloading 64&#x2F;128 会话拐点（测试脚本开源于 <code>neuralmagic/fs-offload-experiments</code>）。</li>
+<li><strong>第三方实测（非厂商，样本较小）</strong>：llm-d 社区 CephFS +81.5% RPS 与 22.6 GB&#x2F;s&#x2F;节点、llm-d 原生 FS backend 16.8×。</li>
+<li><strong>合作方自述</strong>：Novita AI 与蚂蚁集团的 HiCache 生产收益，均出自 LMSYS 官方博客。</li>
+<li><strong>厂商自测 &#x2F; 厂商口径（不可直接横比）</strong>：IBM Storage Scale、Weka、VAST、DDN、NVIDIA CMX 以及各国内云厂商的现网加速倍数。</li>
+<li><strong>二手公开转述</strong>：DeepSeek V4.1-Flash 专用 3FS 集群的 100 PiB &#x2F; EC 10+2 &#x2F; 每 GPU 14.4 TB 逻辑 KV &#x2F; TTL 数字源自中文技术社区转述，未见官方英文原稿。</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/AI/" class="print-no-link">#AI</a>
+      
+        <a href="/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="print-no-link">#系统设计</a>
+      
+        <a href="/tags/%E6%8E%A8%E7%90%86%E7%B3%BB%E7%BB%9F/" class="print-no-link">#推理系统</a>
+      
+        <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/" class="print-no-link">#大模型</a>
+      
+        <a href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8/" class="print-no-link">#分布式存储</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>主流大模型推理系统的分布式存储与 KV Cache 池化</div>
+      <div>https://fenixc9.github.io/llm-kv-cache-pooling-distributed-storage/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>fenix</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月24日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-cc-nc"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-cc-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/petabyte-log-storage-and-tsdb-internals/" title="PB 级日志存储检索与时序数据库内核架构">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">PB 级日志存储检索与时序数据库内核架构</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/llm-ttft-latency-troubleshooting/" title="大模型推理系统 TTFT 变慢怎么排查">
+                        <span class="hidden-mobile">大模型推理系统 TTFT 变慢怎么排查</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <div class="footer-links"> <a href="https://github.com/fenixc9" target="_blank" rel="noopener">GitHub</a> <span class="footer-sep">·</span> <a href="mailto:fenixlh693@gmail.com">fenixlh693@gmail.com</a> <span class="footer-sep">·</span> <a href="/atom.xml" target="_blank" rel="noopener">RSS</a> </div> <div class="footer-powered"> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <span>/</span> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> </div> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

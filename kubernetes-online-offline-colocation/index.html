@@ -35,11 +35,9 @@
 <meta property="og:image" content="https://fenixc9.github.io/kubernetes-online-offline-colocation/05-slo-protection-state.svg">
 <meta property="og:image" content="https://fenixc9.github.io/kubernetes-online-offline-colocation/06-rollout-and-validation.svg">
 <meta property="article:published_time" content="2026-10-23T09:13:28.000Z">
-<meta property="article:modified_time" content="2026-12-24T06:03:25.029Z">
+<meta property="article:modified_time" content="2026-12-24T06:11:13.692Z">
 <meta property="article:author" content="fenix">
-<meta property="article:tag" content="Koordinator">
 <meta property="article:tag" content="Kubernetes">
-<meta property="article:tag" content="Volcano">
 <meta property="article:tag" content="云原生">
 <meta property="article:tag" content="调度">
 <meta name="twitter:card" content="summary_large_image">
@@ -89,7 +87,7 @@
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -343,7 +341,7 @@
         
         
         
-          69 分钟
+          23 分钟
         
       </span>
     
@@ -380,8 +378,7 @@
               <div class="markdown-body">
                 
                 <p>在线服务按高峰需求申请资源，实际负载却随时间变化。离线任务需要计算资源，也通常能够排队或重试。两类工作负载放在同一批机器上，可以利用部分空闲资源。在线流量恢复时，离线任务又必须及时退让。</p>
-<p>这项能力涉及调度预算、节点执行、内核隔离和业务观测。只降低 request，或者给在线服务设置一个较高的 PriorityClass，都不能独立完成整个过程。</p>
-<p>本文以 CPU 为主线，讨论内存、缓存、I&#x2F;O 和网络的边界，再比较 Koordinator 与 Volcano 的实现路径。全文配有六张 SVG 图。资料核验日期为 <strong>2026-10-23</strong>。架构图、容量数字和落地步骤用于解释与设计，没有在真实集群中部署或压测。</p>
+<p>这项能力涉及调度预算、节点执行、内核隔离和业务观测。只降低 request，或者给在线服务设置一个较高的 PriorityClass，都不能独立完成整个过程。本文以 CPU 为主线，用六张图梳理内存、缓存、I&#x2F;O 和网络的边界，再比较 Koordinator 与 Volcano 的实现路径。</p>
 <span id="more"></span>
 
 <h2 id="1-先明确混部的范围与业务承诺"><a href="#1-先明确混部的范围与业务承诺" class="headerlink" title="1. 先明确混部的范围与业务承诺"></a>1. 先明确混部的范围与业务承诺</h2><p>“在线”通常指对请求时延、错误率和可用性敏感的服务，例如搜索、推荐、交易接口。“离线”通常指更关注完成时间和吞吐的批任务，例如报表、数据处理、转码和部分训练作业。</p>
@@ -740,6 +737,7 @@ kubectl describe pod &lt;pod&gt; -n &lt;namespace&gt;</code></pre></div>
 </tbody></table>
 <p>判断收益时，使用单位有效产出的总成本。CPU 利用率升高，但在线错误预算恶化、批任务不断重算，不能据此认定混部成功。</p>
 <p>本文没有给出统一的超卖比例或全行业收益百分比。可接受的借用规模需要通过业务基线、节点能力、控制延迟和任务恢复成本共同确定。</p>
+<h2 id="说明"><a href="#说明" class="headerlink" title="说明"></a>说明</h2><p>资料核验日期为 <strong>2026-10-23</strong>。文中架构图、容量数字与落地步骤用于机制拆解与方案设计，未在真实集群中部署或压测。</p>
 
                 
               </div>
@@ -778,10 +776,6 @@ kubectl describe pod &lt;pod&gt; -n &lt;namespace&gt;</code></pre></div>
         <a href="/tags/%E4%BA%91%E5%8E%9F%E7%94%9F/" class="print-no-link">#云原生</a>
       
         <a href="/tags/%E8%B0%83%E5%BA%A6/" class="print-no-link">#调度</a>
-      
-        <a href="/tags/Koordinator/" class="print-no-link">#Koordinator</a>
-      
-        <a href="/tags/Volcano/" class="print-no-link">#Volcano</a>
       
     </div>
   

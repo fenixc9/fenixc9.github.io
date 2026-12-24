@@ -1,0 +1,1048 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://fenixc9.github.io/petabyte-log-storage-and-tsdb-internals/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="author" content="fenix">
+  <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
+  
+    <meta name="description" content="从倒排与列存融合、LSM-like 写入生命周期、分布式查询与近似聚合，到 TSDB 的 Gorilla 压缩、静态高基数与高换手率四层治理，梳理 PB 级日志服务与时序指标引擎的内核设计与架构取舍。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PB 级日志存储检索与时序数据库内核架构">
+<meta property="og:url" content="https://fenixc9.github.io/petabyte-log-storage-and-tsdb-internals/index.html">
+<meta property="og:site_name" content="ByteDrift">
+<meta property="og:description" content="从倒排与列存融合、LSM-like 写入生命周期、分布式查询与近似聚合，到 TSDB 的 Gorilla 压缩、静态高基数与高换手率四层治理，梳理 PB 级日志服务与时序指标引擎的内核设计与架构取舍。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-24T06:15:00.000Z">
+<meta property="article:modified_time" content="2026-12-24T06:10:28.927Z">
+<meta property="article:author" content="fenix">
+<meta property="article:tag" content="分布式存储">
+<meta property="article:tag" content="可观测性">
+<meta property="article:tag" content="数据库">
+<meta property="article:tag" content="系统设计">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>PB 级日志存储检索与时序数据库内核架构 · ByteDrift</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+<meta property="og:image" content="https://fenixc9.github.io/img/og-default.png">
+<meta name="twitter:image" content="https://fenixc9.github.io/img/og-default.png">
+</head>
+
+
+<body>
+  
+
+  <header>
+    <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>ByteDrift</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="site-heading ">
+  
+    <p class="eyebrow">技术笔记</p>
+    <h1>PB 级日志存储检索与时序数据库内核架构</h1>
+    
+      <div class="reading-meta">
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-24 14:15" pubdate>
+          2026年12月24日
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.3k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          21 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+</div>
+    
+  
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">PB 级日志存储检索与时序数据库内核架构</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>现代云原生可观测平台面临两类看似相似、实则底层诉求截然不同的海量数据：<strong>日志与明细（Logs &#x2F; Traces）</strong>，以及<strong>时序监控指标（Metrics）</strong>。前者动辄 PB 级、字段动态且既要全文关键词检索又要 SQL 聚合；后者则是高频规整的时间线采样、严苛的告警查询并发，以及 Kubernetes 环境下无处不在的高基数和高换手率冲击。</p>
+<p>本文从存储引擎内核出发，梳理 PB 级云日志服务为何普遍“去 ES 化”、日志 LSM-like 与标准 RocksDB 的本质区别、分布式检索与聚合算法，以及 TSDB 的压缩机制、高基数治理和与 ClickHouse 的边界。</p>
+<span id="more"></span>
+
+<h2 id="一、PB-级日志存储引擎内核"><a href="#一、PB-级日志存储引擎内核" class="headerlink" title="一、PB 级日志存储引擎内核"></a>一、PB 级日志存储引擎内核</h2><p>日志平台需要同时承接两类访问模式：</p>
+<ul>
+<li><strong>全文检索（Search &#x2F; Filter）</strong>：如 <code>level:ERROR AND message:&quot;timeout&quot;</code>，核心依赖<strong>倒排索引（Inverted Index）</strong>；</li>
+<li><strong>统计分析（Analytics &#x2F; SQL &#x2F; SPL）</strong>：如 <code>SELECT service, count(*), p99(latency) GROUP BY service</code>，核心依赖<strong>正排&#x2F;列存（Columnar &#x2F; DocValues）</strong>。</li>
+</ul>
+<h3 id="1-倒排索引核心数据结构"><a href="#1-倒排索引核心数据结构" class="headerlink" title="1. 倒排索引核心数据结构"></a>1. 倒排索引核心数据结构</h3><ul>
+<li><strong>Term Dictionary + FST</strong>：分词后的 Term 排序落在磁盘 Term Dictionary；词典过大无法全量常驻内存，因此在内存维护一层 <strong>FST（Finite State Transducer，有限状态转换器）</strong> 做前缀压缩，先定位词典块再二分查找目标 Term。</li>
+<li><strong>Posting List 压缩与跳跃求交</strong>：有序 <code>DocID</code> 列表采用 <strong>Delta 差分编码 + FOR（Frame of Reference）&#x2F; BitPacking</strong> 压缩；稠密集合可切换为 <strong>Roaring Bitmap</strong>。多条件 <code>AND</code> 求交时，优先以<strong>最短的 Posting List 作为驱动集</strong>，借助 <strong>SkipList</strong> 在长列表上执行 <code>advance(targetDocID)</code> 跳跃匹配，避免全量线性归并。</li>
+<li><strong>通配符与正则瓶颈</strong>：FST 只加速前缀匹配（<code>abc*</code>），中缀匹配（<code>*abc*</code>）和复杂正则会退化为全扫词典或原文。工程上通常先靠时间范围与低基数标签 &#x2F; BloomFilter 剪枝，或对特定字段构建 <strong>N-gram &#x2F; Trigram 倒排索引</strong> 以空间换时间。</li>
+</ul>
+<h3 id="2-列存与跳数索引"><a href="#2-列存与跳数索引" class="headerlink" title="2. 列存与跳数索引"></a>2. 列存与跳数索引</h3><ul>
+<li><strong>列存</strong>：同列数据类型一致、局部性强，具备高压缩比（LZ4 &#x2F; Zstd + 字典编码 + RLE）、<strong>列裁剪（Column Pruning）</strong> 与 <strong>SIMD 向量化批处理</strong> 能力。</li>
+<li><strong>跳数索引（Skip Index &#x2F; ZoneMap）</strong>：数据按时间切分为 Granule &#x2F; Block，块头记录每列的 <code>Min / Max</code> 和 <code>BloomFilter</code>，查询先过滤块元数据跳过绝大多数无关块。</li>
+<li><strong>高基数等值字段取舍（如 <code>trace_id</code>）</strong>：为唯一值字段建全词倒排会直接撑爆 Term Dictionary 和 FST 内存；这类字段几乎只做精确等值查，优先采用 <strong>Block 级 BloomFilter + 时间范围裁剪</strong>，定位少量候选块后再扫列存即可。</li>
+</ul>
+<h3 id="3-为什么-PB-级云日志服务普遍“去-ES-化”？"><a href="#3-为什么-PB-级云日志服务普遍“去-ES-化”？" class="headerlink" title="3. 为什么 PB 级云日志服务普遍“去 ES 化”？"></a>3. 为什么 PB 级云日志服务普遍“去 ES 化”？</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>原生 Elasticsearch 在 PB 级日志的痛点</th>
+<th>现代云原生日志引擎思路（SLS &#x2F; CLS &#x2F; Quickwit 等）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>写放大与存储成本</strong></td>
+<td>主副分片重复分词建索引，动态字段 + 全字段倒排常使体积膨胀至原始 2–3 倍</td>
+<td><strong>倒排 + 列存融合</strong>，按需对检索字段建索引，未建索引字段走并发粗扫</td>
+</tr>
+<tr>
+<td><strong>写入抖动</strong></td>
+<td>JVM GC 压力大，后台 Segment Merge 抢占磁盘 I&#x2F;O 引发延迟毛刺</td>
+<td>原生编译型语言（C++&#x2F;Go&#x2F;Rust）+ <strong>独立 Compactor 节点</strong> 隔离后台合并</td>
+</tr>
+<tr>
+<td><strong>存算成本</strong></td>
+<td>存算耦合，90% 冷数据仍需绑定高配计算节点和本地 SSD</td>
+<td><strong>存算分离</strong>：Ingester 刷不可变块进对象存储（S3&#x2F;COS），无状态 Searcher + 本地 NVMe 缓热块</td>
+</tr>
+<tr>
+<td><strong>Schema 演化</strong></td>
+<td>动态字段过多触发 Mapping Explosion，拖垮集群元数据（Cluster State）</td>
+<td>弱 Schema &#x2F; 动态列扩展 + 字段数上限治理</td>
+</tr>
+<tr>
+<td><strong>生命周期成本</strong></td>
+<td>冷热数据迁移重</td>
+<td><strong>冷热温分层</strong>：近 1–3 天本地 NVMe，7–30 天对象存储标准层，更久进归档冷存</td>
+</tr>
+</tbody></table>
+<p>为了兼顾<strong>近实时可见（NRT）<strong>与</strong>避免对象存储海量小文件</strong>，写入链路通常先落 <strong>WAL + 内存可查结构（MemTable）</strong> 保秒级可查与宕机不丢；达到容量或时间阈值后 Flush 为不可变小段上传对象存储；查询层合并内存段与持久化段；后台独立 Compactor 再异步把小段合并为百 MB–GB 级大块。</p>
+<h2 id="二、日志-LSM-like-与标准-RocksDB-的-4-个本质区别"><a href="#二、日志-LSM-like-与标准-RocksDB-的-4-个本质区别" class="headerlink" title="二、日志 LSM-like 与标准 RocksDB 的 4 个本质区别"></a>二、日志 LSM-like 与标准 RocksDB 的 4 个本质区别</h2><p>从宏观写入生命周期看，Elasticsearch（Segment）、ClickHouse（Data Part）、Loki &#x2F; Quickwit（Chunk &#x2F; Split）以及 Prometheus TSDB（Block）全都是 <strong>LSM-like 架构</strong>：日志具备写极多读极少、Append-Only、强时间局部性的特征，B+ Tree 的随机写、页分裂和 50%–70% 页填充率在 PB 级体量下成本和吞吐都不可接受。</p>
+<p>但日志引擎的 LSM-like 与 RocksDB 这类标准 KV 型 LSM-Tree 存在 <strong>4 个本质区别</strong>：</p>
+<ol>
+<li><strong>Compaction 策略：按时间窗口合并（TWCS）vs 全局 Key 分层（Leveled）</strong><ul>
+<li>RocksDB 支持任意 Key 原地覆盖，需要在 L0→Ln 做全局排序去重，写放大常达 10×–30×，删除靠 Tombstone 延迟回收。</li>
+<li>日志按时间天然隔离、几乎无更新，只需合并同一时间窗口内的小段，写放大低至约 2×–4×；TTL 过期直接 <strong><code>O(1)</code> 物理删除整个时间块</strong>。</li>
+</ul>
+</li>
+<li><strong>段内内容：多模态复合索引块 vs 有序 KV SSTable</strong><ul>
+<li>LSM 在日志里只负责“内存缓冲 → 不可变刷盘 → 异步合并”的生命周期，段内实际封装的是列存块、倒排索引（FST + Posting List）和跳数索引（ZoneMap &#x2F; BloomFilter）的复合体。</li>
+</ul>
+</li>
+<li><strong>读路径语义：时间范围全量并集 vs 找最新版早停</strong><ul>
+<li>RocksDB 点查命中 L0 最新版本即可停止；日志没有覆盖语义，必须扫描时间窗口内所有命中的段求并集，读放大靠时间裁剪和块级索引控制。</li>
+</ul>
+</li>
+<li><strong>Compaction 成本与物理拆解</strong><ul>
+<li>日志段合并需要重排局部 DocID 并重建倒排词典与 Posting List，CPU&#x2F;内存消耗远高于纯 KV 归并排序；因此云原生架构普遍把 <strong>Ingester（写）、Searcher（读）、Compactor（合并）</strong> 彻底拆分，保护在线读写尾延迟。</li>
+</ul>
+</li>
+</ol>
+
+<div class="mermaid-diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1206.311 222.01666666666668" width="1206.311" height="222.01666666666668" style="--bg:var(--body-bg-color);--fg:var(--text-color);--accent:var(--post-link-color);--muted:var(--sec-text-color);--border:var(--line-color)">
+<style>
+  .mermaid-diagram text { font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  .mermaid-diagram svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="W" data-to="ING" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="430.35799999999995,42.45 624.4449999999999,42.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ING" data-to="OBJ" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Flush 不可变小段" points="857.5729999999999,51.41666666666667 1015.7289999999999,51.41666666666667 1015.7289999999999,120.49166666666667 1027.7289999999998,120.49166666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="COMP" data-to="OBJ" data-style="solid" data-arrow-start="true" data-arrow-end="true" points="979.7289999999999,171.11666666666667 1015.7289999999999,171.11666666666667 1015.7289999999999,145.9416666666667 1027.7289999999998,145.9416666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" marker-start="url(#arrowhead-start)" />
+<polyline class="edge" data-from="Q" data-to="COORD" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="125.22999999999999,124.25000000000001 173.23,124.25000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="COORD" data-to="ING" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="406.35799999999995,124.25000000000001 430.35799999999995,124.25000000000001 430.35799999999995,51.41666666666667 624.4449999999999,51.41666666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="COORD" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="406.35799999999995,124.25000000000001 430.35799999999995,124.25000000000001 430.35799999999995,133.21666666666667 454.35799999999995,133.21666666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S" data-to="OBJ" data-style="solid" data-arrow-start="true" data-arrow-end="true" points="711.939,133.2166666666667 1027.7289999999998,133.2166666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" marker-start="url(#arrowhead-start)" />
+<g class="edge-label" data-from="ING" data-to="OBJ" data-label="Flush 不可变小段">
+  <rect x="901.5729999999999" y="35.41666666666667" width="106.156" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="954.6509999999998" y="50.56666666666667" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Flush 不可变小段</text>
+</g>
+<g class="node" data-id="W" data-label="日志写入" data-shape="rectangle">
+  <rect x="329.12799999999993" y="24" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="379.74299999999994" y="42.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">日志写入</text>
+</g>
+<g class="node" data-id="ING" data-label="Ingester
+WAL + MemTable（秒级可见）" data-shape="rectangle">
+  <rect x="624.4449999999999" y="24.516666666666666" width="233.12799999999996" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="741.0089999999999" y="51.41666666666667" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="741.0089999999999" dy="-3.9000000000000012">Ingester</tspan><tspan x="741.0089999999999" dy="16.900000000000002">WAL + MemTable（秒级可见）</tspan></text>
+</g>
+<g class="node" data-id="OBJ" data-label="对象存储 S3 / COS" data-shape="cylinder">
+  <rect x="1027.7289999999998" y="114.76666666666668" width="154.582" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1027.7289999999998" y1="114.76666666666668" x2="1027.7289999999998" y2="151.66666666666669" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1182.3109999999997" y1="114.76666666666668" x2="1182.3109999999997" y2="151.66666666666669" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1105.0199999999998" cy="151.66666666666669" rx="77.291" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1105.0199999999998" cy="114.76666666666668" rx="77.291" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1105.0199999999998" y="133.2166666666667" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">对象存储 S3 / COS</text>
+</g>
+<g class="node" data-id="COMP" data-label="独立 Compactor
+按时间窗口异步合并为大块" data-shape="rectangle">
+  <rect x="759.939" y="144.21666666666667" width="219.78999999999996" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="869.834" y="171.11666666666667" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="869.834" dy="-3.9000000000000012">独立 Compactor</tspan><tspan x="869.834" dy="16.900000000000002">按时间窗口异步合并为大块</tspan></text>
+</g>
+<g class="node" data-id="Q" data-label="查询请求" data-shape="rectangle">
+  <rect x="24" y="105.80000000000001" width="101.22999999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="74.615" y="124.25000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">查询请求</text>
+</g>
+<g class="node" data-id="COORD" data-label="Coordinator
+时间/分区裁剪 + Scatter-Gather" data-shape="rectangle">
+  <rect x="173.23" y="97.35000000000001" width="233.12799999999996" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="289.794" y="124.25000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="289.794" dy="-3.9000000000000012">Coordinator</tspan><tspan x="289.794" dy="16.900000000000002">时间/分区裁剪 + Scatter-Gather</tspan></text>
+</g>
+<g class="node" data-id="S" data-label="无状态 Searcher
+内存热索引 + 本地 NVMe 热块缓存" data-shape="rectangle">
+  <rect x="454.35799999999995" y="106.31666666666668" width="257.581" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="583.1485" y="133.21666666666667" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="583.1485" dy="-3.9000000000000012">无状态 Searcher</tspan><tspan x="583.1485" dy="16.900000000000002">内存热索引 + 本地 NVMe 热块缓存</tspan></text>
+</g>
+</svg>
+</div>
+
+
+<h2 id="三、PB-级分布式检索、分片治理与聚合算法"><a href="#三、PB-级分布式检索、分片治理与聚合算法" class="headerlink" title="三、PB 级分布式检索、分片治理与聚合算法"></a>三、PB 级分布式检索、分片治理与聚合算法</h2><h3 id="1-分片治理与动态扩缩容"><a href="#1-分片治理与动态扩缩容" class="headerlink" title="1. 分片治理与动态扩缩容"></a>1. 分片治理与动态扩缩容</h3><p>日志存储通常做二维切分：<code>Topic → Partition / Shard → Time Segment</code>。为了应对单业务突发流量打爆单分片，常见做法是把 Shard 映射到固定哈希环空间（如 <code>[0x00, 0xFF...]</code>）：当单 Shard 流量越过阈值，原 Shard 切只读并 <strong>Auto-Split</strong> 裂变为两个子区间 Shard 承接新流量；低峰期再触发 <strong>Merge</strong> 回收资源，对上游无感。</p>
+<h3 id="2-存算分离下的查询加速与防-OOM"><a href="#2-存算分离下的查询加速与防-OOM" class="headerlink" title="2. 存算分离下的查询加速与防 OOM"></a>2. 存算分离下的查询加速与防 OOM</h3><p>存算分离后，查对象存储的延迟和稳定性靠三板斧兜底：</p>
+<ul>
+<li><strong>三级缓存 + 亲和路由</strong>：内存热索引&#x2F;Footer → 本地 NVMe 热块 → 对象存储；Coordinator 用<strong>一致性哈希路由</strong>把同一 Shard&#x2F;Block 的查询打到固定 Searcher，抬高本地 NVMe 命中率，并结合元数据内联与并发 Range-Get 减少 RTT。</li>
+<li><strong>深分页与大查询保护</strong>：禁用大 <code>OFFSET</code>，改用基于 <code>(timestamp, doc_id)</code> 锚点的 <strong>Search-After 游标</strong> + <strong>两阶段拉取</strong>（先拉排序键和 ID 归并 TopK，再回表拉日志正文）；查询侧做快慢池隔离、单查询 Memory Tracker 熔断和超时返回 Partial Result。</li>
+<li><strong>典型查询优化（如 30 天 1 亿命中日志的“分钟柱状图 + 最新 100 条明细”）</strong>：明细路径按时间块从新到旧扫描，凑够 100 条立刻 <strong>Early Termination（早停）</strong>；直方图路径由各分片下推预聚合，只回传极小的 <code>(minute_bucket, count)</code> 数组累加。</li>
+</ul>
+<h3 id="3-大规模聚合核心算法"><a href="#3-大规模聚合核心算法" class="headerlink" title="3. 大规模聚合核心算法"></a>3. 大规模聚合核心算法</h3><ul>
+<li><strong>近似去重（<code>COUNT(DISTINCT)</code>）</strong>：<strong>HyperLogLog（HLL）</strong>，几 KB 固定内存、误差通常小于 1%，分布式合并只需各分片相同桶取 <code>max</code>。</li>
+<li><strong>分布式分位数（<code>P95 / P99</code>）</strong>：分位数不能直接跨分片求平均，底层常用 <strong>T-Digest</strong>（尾部加密质心）或 <strong>DDSketch</strong>（指数分桶、相对误差有界、支持无损分布式合并）。</li>
+<li><strong>高基数 <code>GROUP BY</code></strong>：两级哈希表 + 超内存阈值时 <strong>External Spill（溢写磁盘外部归并）</strong>；近似 TopN 则可用 <strong>Space-Saving</strong> 或 <strong>Count-Min Sketch</strong>。</li>
+</ul>
+<h2 id="四、时序指标数据库（TSDB）内核"><a href="#四、时序指标数据库（TSDB）内核" class="headerlink" title="四、时序指标数据库（TSDB）内核"></a>四、时序指标数据库（TSDB）内核</h2><h3 id="1-写入链路与-Gorilla-压缩"><a href="#1-写入链路与-Gorilla-压缩" class="headerlink" title="1. 写入链路与 Gorilla 压缩"></a>1. 写入链路与 Gorilla 压缩</h3><p>以 Prometheus TSDB 范式为例，每条时间线由 <code>MetricName + 有序 Labels</code> 唯一映射为递增 <code>SeriesID</code>，背后是一串 <code>(timestamp, float64)</code> 样本流。写入先落 <strong>WAL</strong> 保崩溃恢复，再进内存 <strong>Head Block</strong>（写满的 Chunk 可通过 <code>mmap</code> 提前刷出控内存），每 2 小时刷盘成不可变 Block（<code>chunks/</code>、<code>index</code> 倒排索引、<code>meta.json</code>、<code>tombstones</code>），后台按指数窗口 Compaction（2h → 6h → 18h…）。</p>
+<p>TSDB 存储效率的核心在于 <strong>Gorilla 压缩</strong>，能把原始 <strong>16 字节&#x2F;点</strong>（8B 时间戳 + 8B <code>float64</code>）压到约 <strong>1.3–1.5 字节&#x2F;点</strong>：</p>
+<ul>
+<li><strong>时间戳（Delta-of-Delta 二阶差分）</strong>：固定采集周期（如 15s）下，一阶差恒为 15，二阶差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><msub><mi mathvariant="normal">Δ</mi><mi>n</mi></msub><mo>−</mo><msub><mi mathvariant="normal">Δ</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D = \Delta_n - \Delta_{n-1} = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord">Δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8917em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord">Δ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，只需 <strong>1 bit <code>0</code></strong> 即可表示；非零值按区间走前缀码加变长编码。</li>
+<li><strong>浮点值（XOR 异或压缩）</strong>：计算相邻点异或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>n</mi></msub><mo>⊕</mo><msub><mi>v</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">v_n \oplus v_{n-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊕</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span>；数值不变直接写 <strong>1 bit <code>0</code></strong>；变化时高位和低位往往有连续零位，只需编码中间有效位窗口（若落入上一值的有效位窗口内，连窗口偏移也能省掉）。VictoriaMetrics 在类似差分编码上叠加 <strong>Zstd 块压缩</strong>，生产里常能压到不足 1 字节&#x2F;点。</li>
+</ul>
+<h3 id="2-静态高基数-vs-高换手率（Series-Churn）四层治理"><a href="#2-静态高基数-vs-高换手率（Series-Churn）四层治理" class="headerlink" title="2. 静态高基数 vs 高换手率（Series Churn）四层治理"></a>2. 静态高基数 vs 高换手率（Series Churn）四层治理</h3><p>线上 TSDB 故障几乎逃不出两大杀手，但两者的病根和治法完全不同：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>静态高基数（Static High Cardinality）</th>
+<th>高换手率（High Series Churn）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>典型诱因</strong></td>
+<td><code>user_id</code>、<code>request_id</code>、未归一化 URL 进入 Label</td>
+<td>K8s 频繁发版、HPA、CronJob 产生海量短命 <code>pod_name</code>、<code>container_id</code></td>
+</tr>
+<tr>
+<td><strong>时间线特征</strong></td>
+<td><strong>同一时刻</strong>活跃 Active Series 达百万~千万级</td>
+<td>同一时刻活跃数可控，但持续销毁旧序列、新建新序列，跨天累计历史 Series 暴涨</td>
+</tr>
+<tr>
+<td><strong>系统故障机理</strong></td>
+<td><strong>写入端直接 OOM</strong>：Head Block 内存撑爆，查询扫百万时间线打满 CPU</td>
+<td><strong>倒排索引膨胀 + 跨天查询雪崩</strong>：已停写 Pod 的 <code>SeriesID</code> 留在历史倒排 Posting List 里，查 7–30 天时索引合并体积暴增</td>
+</tr>
+</tbody></table>
+<p>完整的全链路治理分四层：</p>
+<ol>
+<li><strong>采集与接入侧源头治理</strong>：<ul>
+<li>治静态高基数：URL 路径模板化（<code>/api/orders/&#123;id&#125;</code>）；高基数业务明细下沉到日志&#x2F;列存，指标保留低基数聚合维度并通过 <strong>Exemplar</strong> 挂接单次 <code>trace_id</code>；用 <strong>Native Histogram</strong> 把传统固定桶 Histogram 的十余条 <code>_bucket</code> 序列收敛为单条时间线；采集端配置黑名单 <code>labeldrop</code>。</li>
+<li>治高换手率：剥离 <code>pod_template_hash</code>、<code>controller_revision_hash</code>、<code>container_id</code> 等短命无价值标签；正则规整 CronJob 随机后缀；在边缘采集代理（如 <code>vmagent -streamAggr</code> &#x2F; OTel Collector）做<strong>流式预聚合</strong>提前聚合掉 <code>pod</code> 维度。</li>
+</ul>
+</li>
+<li><strong>存储引擎内核硬扛</strong>：<ul>
+<li>治静态高基数：按 <code>(tenant_id, metric_name, labels)</code> 一致性哈希分片；写满的 Chunk 提前 <code>mmap</code> 卸载减少 Go 堆扫描与 GC 压力；字符串字典编码与 IndexDB 解耦。</li>
+<li>治高换手率：<strong>按天切分倒排索引（Per-day Inverted Index）</strong>（VictoriaMetrics 的关键设计），保证昨日短命 Pod 的索引零污染今日查询，且过期可按天 <code>O(1)</code> 整目录清理；对长期无新点写入的僵尸 Series 提前驱逐释放 Head 内存；热索引与历史索引缓存隔离防 Cache Thrashing。</li>
+</ul>
+</li>
+<li><strong>查询、预计算与降采样兜底</strong>：<ul>
+<li>通过 <strong>Recording Rules</strong> 定时预计算去掉 <code>pod</code> 维度的派生指标供长周期大盘直查；</li>
+<li><strong>Downsampling + Rollup</strong>（如 15s 留 7 天、5m 留 30 天、1h 留 1 年），保留 <code>(min, max, sum, count)</code> 四元组并同步丢弃细粒度短命标签；</li>
+<li>Query Frontend 按时间切片并行、加结果缓存并限制 <code>max_series_per_query</code> 与单查询内存上限。</li>
+</ul>
+</li>
+<li><strong>多租户硬隔离与自观测</strong>：<ul>
+<li>设双维度硬配额：<code>max_active_series</code>（控静态高基数）+ <strong><code>max_new_series_per_minute</code>（专门控 Churn Rate）</strong>；超限时采用**只拒新序列、放行已有序列（Reject New Series）**的优雅降级，确保核心告警不断流；</li>
+<li>配套 <strong>Cardinality Explorer（基数诊断看板）</strong> 实时暴露 Top-N 高基数指标、Label 与 Churn 速率。</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-PromQL-关键语义与-Remote-Write"><a href="#3-PromQL-关键语义与-Remote-Write" class="headerlink" title="3. PromQL 关键语义与 Remote Write"></a>3. PromQL 关键语义与 Remote Write</h3><ul>
+<li><strong>Remote Write</strong>（HTTP + Protobuf + Snappy）是云原生跨 VPC &#x2F; Serverless 写入主力，采集端读本地 WAL、经多 Shard Queue 并发推送并做指数退避重试。</li>
+<li><strong>PromQL 细节</strong>：<code>Instant Query</code> 默认向前回看 5 分钟（<code>lookback_delta</code>）取最近点；<code>rate()</code> 和 <code>irate()</code> 都会自动识别 Counter Reset（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>&lt;</mo><msub><mi>v</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">v_i &lt; v_{i-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6891em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span> 视为归零修正增量）——<code>rate</code> 用窗口首尾算平均速率适合告警，<code>irate</code> 用最后两点算瞬时速率适合抓毛刺。</li>
+</ul>
+<h2 id="五、为什么不用-ClickHouse-彻底替代-TSDB？"><a href="#五、为什么不用-ClickHouse-彻底替代-TSDB？" class="headerlink" title="五、为什么不用 ClickHouse 彻底替代 TSDB？"></a>五、为什么不用 ClickHouse 彻底替代 TSDB？</h2><p>虽然 ClickHouse 在日志、Trace 和宽表 OLAP 上表现极强，但生产可观测平台通常不会用它完全替代 TSDB，原因集中在三点：</p>
+<ol>
+<li><strong>存储密度</strong>：针对规整时间序列的 Gorilla &#x2F; 专有差分压缩，在单点字节数上通常优于通用列存宽表；</li>
+<li><strong>并发模型错配</strong>：ClickHouse 擅长<strong>低并发、大吞吐 OLAP</strong>，而监控平台面对数万条告警规则周期扫描和海量仪表盘高频小查询，高 QPS 并发极易打满 ClickHouse CPU；</li>
+<li><strong>查询语义特化</strong>：PromQL 的 Counter Reset、Lookback 和 Stepped Range 评估在通用 SQL 引擎里既难写又难优化。</li>
+</ol>
+<p>因此行业主流的融合架构很清晰：<strong>低基数监控指标与高频告警走 TSDB，高基数业务明细、日志与 Trace 走倒排 + 列存引擎</strong>，两者在 OpenTelemetry 统一标签语义下通过 <strong>Exemplar</strong> 打通，实现从指标告警尖刺一键下钻到对应慢请求和原始日志。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E5%AD%98%E5%82%A8/" class="category-chain-item">存储</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/" class="print-no-link">#系统设计</a>
+      
+        <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" class="print-no-link">#数据库</a>
+      
+        <a href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8/" class="print-no-link">#分布式存储</a>
+      
+        <a href="/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/" class="print-no-link">#可观测性</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>PB 级日志存储检索与时序数据库内核架构</div>
+      <div>https://fenixc9.github.io/petabyte-log-storage-and-tsdb-internals/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>fenix</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月24日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-cc-nc"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-cc-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/deepseek-3fs-vnext-and-agent-sandbox/" title="DeepSeek 3FS vnext 架构与 Agent 沙箱适配">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">DeepSeek 3FS vnext 架构与 Agent 沙箱适配</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/llm-kv-cache-pooling-distributed-storage/" title="主流大模型推理系统的分布式存储与 KV Cache 池化">
+                        <span class="hidden-mobile">主流大模型推理系统的分布式存储与 KV Cache 池化</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <div class="footer-links"> <a href="https://github.com/fenixc9" target="_blank" rel="noopener">GitHub</a> <span class="footer-sep">·</span> <a href="mailto:fenixlh693@gmail.com">fenixlh693@gmail.com</a> <span class="footer-sep">·</span> <a href="/atom.xml" target="_blank" rel="noopener">RSS</a> </div> <div class="footer-powered"> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <span>/</span> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> </div> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
