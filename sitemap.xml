@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://fenixc9.github.io/rust-pin/</loc>
+    <loc>https://fenixc9.github.io/rust-raw-pointer/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -11,7 +11,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/rust-raw-pointer/</loc>
+    <loc>https://fenixc9.github.io/rust-pin/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -29,15 +29,6 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/worker%E8%AE%A1%E8%B4%B9/</loc>
-    
-    <lastmod>2026-12-24</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://fenixc9.github.io/zk-snark-zero-knowledge-proofs/</loc>
     
     <lastmod>2026-12-24</lastmod>
@@ -47,7 +38,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/webassembly-runtime-wasi-lua-comparison/</loc>
+    <loc>https://fenixc9.github.io/worker%E8%AE%A1%E8%B4%B9/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -57,6 +48,15 @@
   
   <url>
     <loc>https://fenixc9.github.io/weight-space-programming-explained/</loc>
+    
+    <lastmod>2026-12-24</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://fenixc9.github.io/webassembly-runtime-wasi-lua-comparison/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -83,7 +83,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/union-find/</loc>
+    <loc>https://fenixc9.github.io/try-apisix/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -92,7 +92,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/try-apisix/</loc>
+    <loc>https://fenixc9.github.io/union-find/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -389,6 +389,15 @@
   </url>
   
   <url>
+    <loc>https://fenixc9.github.io/nostalgia-for-infinity-x8-design-philosophy/</loc>
+    
+    <lastmod>2026-12-24</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://fenixc9.github.io/nodejs-october-2026-security-rust/</loc>
     
     <lastmod>2026-12-24</lastmod>
@@ -399,15 +408,6 @@
   
   <url>
     <loc>https://fenixc9.github.io/pour-water-problem/</loc>
-    
-    <lastmod>2026-12-24</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://fenixc9.github.io/nostalgia-for-infinity-x8-design-philosophy/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -452,7 +452,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/neo4j-01/</loc>
+    <loc>https://fenixc9.github.io/mysql-binlog/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -461,7 +461,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/mysql-binlog/</loc>
+    <loc>https://fenixc9.github.io/neo4j-01/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -497,15 +497,6 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/monotonic-stack/</loc>
-    
-    <lastmod>2026-12-24</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://fenixc9.github.io/minio-rustfs-comparison/</loc>
     
     <lastmod>2026-12-24</lastmod>
@@ -516,6 +507,15 @@
   
   <url>
     <loc>https://fenixc9.github.io/minio/</loc>
+    
+    <lastmod>2026-12-24</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://fenixc9.github.io/monotonic-stack/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -560,7 +560,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/jump-problem/</loc>
+    <loc>https://fenixc9.github.io/jgrapht/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -569,7 +569,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/jgrapht/</loc>
+    <loc>https://fenixc9.github.io/jump-problem/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -605,7 +605,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/impl-trait/</loc>
+    <loc>https://fenixc9.github.io/huang-return-three-hearings/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -614,7 +614,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/huang-return-three-hearings/</loc>
+    <loc>https://fenixc9.github.io/impl-trait/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -659,7 +659,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/flashprove-verifiable-inference/</loc>
+    <loc>https://fenixc9.github.io/epoll-and-nonbloking/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -668,7 +668,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/epoll-and-nonbloking/</loc>
+    <loc>https://fenixc9.github.io/flashprove-verifiable-inference/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -686,7 +686,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/how-tcp-socket-work/</loc>
+    <loc>https://fenixc9.github.io/go-non-blocking/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -695,7 +695,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/go-non-blocking/</loc>
+    <loc>https://fenixc9.github.io/how-tcp-socket-work/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -749,7 +749,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/coding-training-cross-domain-generalization/</loc>
+    <loc>https://fenixc9.github.io/codex-goal-explained/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -758,7 +758,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/codex-goal-explained/</loc>
+    <loc>https://fenixc9.github.io/coding-training-cross-domain-generalization/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -803,7 +803,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/clickhouse-2/</loc>
+    <loc>https://fenixc9.github.io/click-house-1/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -812,7 +812,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/click-house-1/</loc>
+    <loc>https://fenixc9.github.io/clickhouse-2/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -1110,14 +1110,14 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/tags/%E6%8E%A8%E7%90%86%E7%B3%BB%E7%BB%9F/</loc>
+    <loc>https://fenixc9.github.io/tags/%E6%B2%99%E7%AE%B1/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/tags/%E6%B2%99%E7%AE%B1/</loc>
+    <loc>https://fenixc9.github.io/tags/%E6%8E%A8%E7%90%86%E7%B3%BB%E7%BB%9F/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1215,14 +1215,14 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/tags/C/</loc>
+    <loc>https://fenixc9.github.io/tags/Go/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/tags/Go/</loc>
+    <loc>https://fenixc9.github.io/tags/C/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1392,14 +1392,14 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/categories/%E5%9B%BE/</loc>
+    <loc>https://fenixc9.github.io/categories/MySQL/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/categories/MySQL/</loc>
+    <loc>https://fenixc9.github.io/categories/%E5%9B%BE/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

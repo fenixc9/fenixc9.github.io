@@ -16,10 +16,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--post-link-color
 #navbar .nav-link > i:not(.icon-search):not(.icon-dark):not(.icon-light) { display: none; }
 #navbar .animated-icon span { background: var(--text-color); }
 .site-heading { max-width: var(--reading-width); margin: 0 auto; padding: 154px 0 42px; }
-.site-heading-home { max-width: calc(var(--site-width) - 56px); padding: 158px 0 0; }
-.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .18em; color: var(--post-link-color); margin-bottom: 23px; }
+.site-heading-home { max-width: calc(var(--site-width) - 56px); padding: 118px 0 0; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .18em; color: var(--post-link-color); margin-bottom: 18px; }
 .site-heading h1 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 650; line-height: 1.5; letter-spacing: -.035em; margin: 0; overflow-wrap: anywhere; }
-.site-heading-home h1 { font-size: clamp(36px, 4.6vw, 54px); line-height: 1.4; letter-spacing: -.045em; }
+.site-heading-home h1 { font-size: clamp(30px, 3.8vw, 44px); line-height: 1.42; letter-spacing: -.035em; margin-bottom: 32px; }
 .heading-dot { color: var(--post-link-color); }
 .site-description { color: var(--sec-text-color); font-size: 15px; line-height: 1.9; margin: 25px 0 42px; }
 .mobile-break { display: none; }
@@ -88,10 +88,10 @@ footer .icon-love { display: none; }
 @media (max-width: 600px) {
   #navbar, #navbar.top-nav-collapse { padding: 12px 0; }
   #navbar .container { padding: 0 22px; }
-  .site-heading, .site-heading-home { margin: 0 24px; padding-top: 120px; }
+  .site-heading, .site-heading-home { margin: 0 24px; padding-top: 96px; }
   .site-heading { padding-bottom: 24px; }
   .site-heading-home { padding-bottom: 0; }
-  .site-heading-home h1 { font-size: 36px; }
+  .site-heading-home h1 { font-size: 28px; margin-bottom: 24px; }
   .site-description { font-size: 14px; margin: 23px 0 30px; }
   .mobile-break { display: inline; }
   main > .container.nopadding-x-md { padding: 0 24px !important; }
