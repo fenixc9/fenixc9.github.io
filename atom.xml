@@ -10,42 +10,7 @@
   <rights>All rights reserved 2026, fenix</rights>
   <subtitle>专注 AI Infra、云原生调度与分布式系统工程的技术博客</subtitle>
   <title>ByteDrift</title>
-  <updated>2026-12-23T10:01:49.369Z</updated>
-  <entry>
-    <author>
-      <name>fenix</name>
-    </author>
-    <category term="云原生" scheme="https://fenixc9.github.io/categories/%E4%BA%91%E5%8E%9F%E7%94%9F/"/>
-    <category term="Kubernetes" scheme="https://fenixc9.github.io/tags/Kubernetes/"/>
-    <category term="云原生" scheme="https://fenixc9.github.io/tags/%E4%BA%91%E5%8E%9F%E7%94%9F/"/>
-    <category term="调度" scheme="https://fenixc9.github.io/tags/%E8%B0%83%E5%BA%A6/"/>
-    <category term="GPU" scheme="https://fenixc9.github.io/tags/GPU/"/>
-    <category term="NVLink" scheme="https://fenixc9.github.io/tags/NVLink/"/>
-    <category term="Device Plugin" scheme="https://fenixc9.github.io/tags/Device-Plugin/"/>
-    <id>https://fenixc9.github.io/kubernetes-gpu-topology-aware-scheduling/</id>
-    <link href="https://fenixc9.github.io/kubernetes-gpu-topology-aware-scheduling/"/>
-    <published>2026-12-23T10:15:00.000Z</published>
-    <summary>针对 Kubernetes 默认调度与 Device Plugin 不感知 GPU 物理拓扑的问题，梳理 NVML 拓扑发现、自定义 Device Plugin 与 Scheduling Framework 三层协同方案，以及 NUMA Pinning、碎片化与 NCCL 映射的工程细节。</summary>
-    <title>Kubernetes GPU 拓扑感知调度与 NUMA Pinning 设计</title>
-    <updated>2026-12-23T10:01:49.369Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>fenix</name>
-    </author>
-    <category term="AI" scheme="https://fenixc9.github.io/categories/AI/"/>
-    <category term="AI" scheme="https://fenixc9.github.io/tags/AI/"/>
-    <category term="推理网关" scheme="https://fenixc9.github.io/tags/%E6%8E%A8%E7%90%86%E7%BD%91%E5%85%B3/"/>
-    <category term="高并发" scheme="https://fenixc9.github.io/tags/%E9%AB%98%E5%B9%B6%E5%8F%91/"/>
-    <category term="限流" scheme="https://fenixc9.github.io/tags/%E9%99%90%E6%B5%81/"/>
-    <category term="架构设计" scheme="https://fenixc9.github.io/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/"/>
-    <id>https://fenixc9.github.io/llm-inference-gateway-auth-and-rate-limiting/</id>
-    <link href="https://fenixc9.github.io/llm-inference-gateway-auth-and-rate-limiting/"/>
-    <published>2026-12-23T10:10:00.000Z</published>
-    <summary>拆解大模型推理网关的入口链路，说明高并发下的多级缓存鉴权、租户上下文透传、从 QPS 转向 TPM 与 GPU 准入的多维限流，以及流式 SSE 场景下的预扣与异步结算设计。</summary>
-    <title>大模型推理网关的高并发鉴权与多维限流</title>
-    <updated>2026-12-23T10:01:49.347Z</updated>
-  </entry>
+  <updated>2026-12-23T10:01:49.329Z</updated>
   <entry>
     <author>
       <name>fenix</name>
@@ -95,7 +60,7 @@
     <published>2026-12-18T08:50:00.000Z</published>
     <summary>Coding Agent 拿到终端权限后，怎么防止一条误操作或提示词注入删光硬盘、偷走私钥？拆解 Bubblewrap (bwrap) 的 Linux 内核隔离原理、Coding Agent 实战加固手法，以及与 Docker、Landlock、macOS Seatbelt 和 Windows 方案的横向对比。</summary>
     <title>用 bwrap 给 Coding Agent 做轻量沙箱</title>
-    <updated>2026-12-23T10:02:04.869Z</updated>
+    <updated>2026-12-24T06:03:25.050Z</updated>
   </entry>
   <entry>
     <author>
@@ -135,8 +100,8 @@
       <name>fenix</name>
     </author>
     <category term="区块链" scheme="https://fenixc9.github.io/categories/%E5%8C%BA%E5%9D%97%E9%93%BE/"/>
-    <category term="加密货币" scheme="https://fenixc9.github.io/tags/%E5%8A%A0%E5%AF%86%E8%B4%A7%E5%B8%81/"/>
     <category term="量化" scheme="https://fenixc9.github.io/tags/%E9%87%8F%E5%8C%96/"/>
+    <category term="加密货币" scheme="https://fenixc9.github.io/tags/%E5%8A%A0%E5%AF%86%E8%B4%A7%E5%B8%81/"/>
     <category term="Freqtrade" scheme="https://fenixc9.github.io/tags/Freqtrade/"/>
     <category term="交易策略" scheme="https://fenixc9.github.io/tags/%E4%BA%A4%E6%98%93%E7%AD%96%E7%95%A5/"/>
     <id>https://fenixc9.github.io/nostalgia-for-infinity-x8-design-philosophy/</id>
@@ -342,5 +307,36 @@
     <summary>MIT CSAIL 让 GPT-6 Astra 直接读写 Qwen3.5-0.8B 的权重，MATH-500 从 7.9% 升到 48.1%。本文拆解实验步骤、对照结果和社区质疑，并给出这条路线当前的适用范围。</summary>
     <title>大模型能直接改写神经网络权重吗？</title>
     <updated>2026-12-23T09:28:52.716Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>fenix</name>
+    </author>
+    <category term="区块链" scheme="https://fenixc9.github.io/categories/%E5%8C%BA%E5%9D%97%E9%93%BE/"/>
+    <category term="区块链" scheme="https://fenixc9.github.io/tags/%E5%8C%BA%E5%9D%97%E9%93%BE/"/>
+    <category term="安全" scheme="https://fenixc9.github.io/tags/%E5%AE%89%E5%85%A8/"/>
+    <category term="以太坊" scheme="https://fenixc9.github.io/tags/%E4%BB%A5%E5%A4%AA%E5%9D%8A/"/>
+    <category term="加密货币" scheme="https://fenixc9.github.io/tags/%E5%8A%A0%E5%AF%86%E8%B4%A7%E5%B8%81/"/>
+    <id>https://fenixc9.github.io/binance-63b-hack-eip7702-forensics/</id>
+    <link href="https://fenixc9.github.io/binance-63b-hack-eip7702-forensics/"/>
+    <published>2026-10-30T17:30:00.000Z</published>
+    <summary>2026 年 10 月 29 日，币安热钱包在约 20 分钟内被转出约 63 亿美元，成为加密史上最大盗窃案。私钥没有泄露，合约没有漏洞，协议也没有 bug。本文梳理完整时间线、EIP-7702 授权劫持的手法细节、稳定币冻结赛跑，以及事件当下的风险与行业教训。</summary>
+    <title>币安 63 亿美元被盗复盘与 EIP-7702 签名劫持</title>
+    <updated>2026-12-23T09:28:52.717Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>fenix</name>
+    </author>
+    <category term="AI" scheme="https://fenixc9.github.io/categories/AI/"/>
+    <category term="AI" scheme="https://fenixc9.github.io/tags/AI/"/>
+    <category term="Agent" scheme="https://fenixc9.github.io/tags/Agent/"/>
+    <category term="系统设计" scheme="https://fenixc9.github.io/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/"/>
+    <id>https://fenixc9.github.io/ai-workplace-agents-market-2026/</id>
+    <link href="https://fenixc9.github.io/ai-workplace-agents-market-2026/"/>
+    <published>2026-10-29T12:34:29.000Z</published>
+    <summary>对比 ChatGPT Work、Microsoft 365 Copilot、Gemini、Claude Cowork、Notion、Glean 和 Agentforce 的公开规模、模型与产品策略。</summary>
+    <title>2026 年 AI 办公 Agent 的格局与路线差异</title>
+    <updated>2026-12-23T09:28:52.718Z</updated>
   </entry>
 </feed>
