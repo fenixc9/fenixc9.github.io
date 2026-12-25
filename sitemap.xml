@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://fenixc9.github.io/rust-raw-pointer/</loc>
+    <loc>https://fenixc9.github.io/rust-pin/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -11,7 +11,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/rust-pin/</loc>
+    <loc>https://fenixc9.github.io/rust-raw-pointer/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -56,7 +56,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/webassembly-runtime-wasi-lua-comparison/</loc>
+    <loc>https://fenixc9.github.io/why-do-you-need-istio-when-you-already-have-kubernetes/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -65,7 +65,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/why-do-you-need-istio-when-you-already-have-kubernetes/</loc>
+    <loc>https://fenixc9.github.io/webassembly-runtime-wasi-lua-comparison/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -101,7 +101,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/vlan%E5%92%8Cvxlan%E7%9A%84%E5%8C%BA%E5%88%AB/</loc>
+    <loc>https://fenixc9.github.io/volcano-core-features/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -110,7 +110,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/volcano-core-features/</loc>
+    <loc>https://fenixc9.github.io/vlan%E5%92%8Cvxlan%E7%9A%84%E5%8C%BA%E5%88%AB/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -164,7 +164,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/rust-simd/</loc>
+    <loc>https://fenixc9.github.io/rust-traits-beginners-guide/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -173,7 +173,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/rust-traits-beginners-guide/</loc>
+    <loc>https://fenixc9.github.io/rust-simd/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -308,7 +308,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/rust-concurrent-std-3/</loc>
+    <loc>https://fenixc9.github.io/rust-concurrent-std/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -317,7 +317,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/rust-concurrent-std/</loc>
+    <loc>https://fenixc9.github.io/rust-concurrent-std-3/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -389,15 +389,6 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/nostalgia-for-infinity-x8-design-philosophy/</loc>
-    
-    <lastmod>2026-12-24</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://fenixc9.github.io/nodejs-october-2026-security-rust/</loc>
     
     <lastmod>2026-12-24</lastmod>
@@ -408,6 +399,15 @@
   
   <url>
     <loc>https://fenixc9.github.io/pour-water-problem/</loc>
+    
+    <lastmod>2026-12-24</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://fenixc9.github.io/nostalgia-for-infinity-x8-design-philosophy/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -434,15 +434,6 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/multimodal-and-image-generation-token-accounting/</loc>
-    
-    <lastmod>2026-12-24</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://fenixc9.github.io/mygo-vs-gpui-desktop-ui-frameworks/</loc>
     
     <lastmod>2026-12-24</lastmod>
@@ -453,6 +444,15 @@
   
   <url>
     <loc>https://fenixc9.github.io/mysql-binlog/</loc>
+    
+    <lastmod>2026-12-24</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://fenixc9.github.io/multimodal-and-image-generation-token-accounting/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -506,7 +506,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/minio/</loc>
+    <loc>https://fenixc9.github.io/monotonic-stack/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -515,7 +515,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/monotonic-stack/</loc>
+    <loc>https://fenixc9.github.io/minio/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -587,7 +587,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/kubernetes-large-cluster-lessons/</loc>
+    <loc>https://fenixc9.github.io/kubernetes-online-offline-colocation/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -596,7 +596,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/kubernetes-online-offline-colocation/</loc>
+    <loc>https://fenixc9.github.io/kubernetes-large-cluster-lessons/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -623,7 +623,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/jensen-huang-megaspeed-alibaba-relationships/</loc>
+    <loc>https://fenixc9.github.io/jev-system-one-agent-integration/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -632,7 +632,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/jev-system-one-agent-integration/</loc>
+    <loc>https://fenixc9.github.io/jensen-huang-megaspeed-alibaba-relationships/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -659,7 +659,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/epoll-and-nonbloking/</loc>
+    <loc>https://fenixc9.github.io/flashprove-verifiable-inference/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -668,7 +668,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/flashprove-verifiable-inference/</loc>
+    <loc>https://fenixc9.github.io/epoll-and-nonbloking/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -686,7 +686,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/go-non-blocking/</loc>
+    <loc>https://fenixc9.github.io/how-tcp-socket-work/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -695,7 +695,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/how-tcp-socket-work/</loc>
+    <loc>https://fenixc9.github.io/go-non-blocking/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -731,7 +731,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/distillation-without-teacher-logits/</loc>
+    <loc>https://fenixc9.github.io/ebpf-and-servicemesh/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -740,7 +740,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/ebpf-and-servicemesh/</loc>
+    <loc>https://fenixc9.github.io/distillation-without-teacher-logits/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -893,7 +893,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/alpine-openssh-password-bypass/</loc>
+    <loc>https://fenixc9.github.io/anthropic-rattle-language-overview/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -902,7 +902,7 @@
   </url>
   
   <url>
-    <loc>https://fenixc9.github.io/anthropic-rattle-language-overview/</loc>
+    <loc>https://fenixc9.github.io/alpine-openssh-password-bypass/</loc>
     
     <lastmod>2026-12-24</lastmod>
     
@@ -1012,7 +1012,7 @@
 
   <url>
     <loc>https://fenixc9.github.io/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -1020,266 +1020,266 @@
   
   <url>
     <loc>https://fenixc9.github.io/tags/AI/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/Agent/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%BC%80%E6%BA%90/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E8%AF%84%E8%AE%BA/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E7%AE%97%E5%8A%9B%E4%B8%8E%E7%A1%AC%E4%BB%B6/</loc>
-    <lastmod>2026-12-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://fenixc9.github.io/tags/Linux/</loc>
-    <lastmod>2026-12-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://fenixc9.github.io/tags/%E5%AE%89%E5%85%A8/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/Rust/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E9%AA%8C%E8%AF%81/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://fenixc9.github.io/tags/Linux/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://fenixc9.github.io/tags/%E5%AE%89%E5%85%A8/</loc>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%8C%BA%E5%9D%97%E9%93%BE/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E6%95%B0%E5%AD%A6%E4%B8%8E%E9%87%8F%E5%8C%96/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%AF%86%E7%A0%81%E5%AD%A6/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E6%B2%99%E7%AE%B1/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E6%8E%A8%E7%90%86%E7%B3%BB%E7%BB%9F/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/Kubernetes/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E7%BD%91%E7%BB%9C/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E7%AE%97%E6%B3%95/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E9%9A%8F%E7%AC%94/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E4%BA%91%E5%8E%9F%E7%94%9F/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/eBPF/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E7%BF%BB%E8%AF%91/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%B9%B6%E5%8F%91%E4%B8%8E%E5%BC%82%E6%AD%A5/</loc>
-    <lastmod>2026-12-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://fenixc9.github.io/tags/Go/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/C/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://fenixc9.github.io/tags/Go/</loc>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/Java/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E8%B0%83%E5%BA%A6/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/GUI/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/Web/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/Python/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/tags/WebAssembly/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -1288,140 +1288,140 @@
   
   <url>
     <loc>https://fenixc9.github.io/categories/AI/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E8%AF%84%E8%AE%BA/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/Linux/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E5%8C%BA%E5%9D%97%E9%93%BE/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E7%AE%97%E6%B3%95/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/ClickHouse/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E4%BA%91%E5%8E%9F%E7%94%9F/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E4%B8%AD%E9%97%B4%E4%BB%B6/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E5%AD%98%E5%82%A8/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/Rust/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E9%97%AA%E5%9B%9E/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E7%BD%91%E7%BB%9C/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/Go/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/Java/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/Vim/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/MySQL/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E5%9B%BE/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/Python/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/Windows/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://fenixc9.github.io/categories/%E4%BA%91%E8%AE%A1%E7%AE%97/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
