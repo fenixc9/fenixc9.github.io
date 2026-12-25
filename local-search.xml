@@ -2185,29 +2185,6 @@
   
   
   <entry>
-    <title>单调栈的一些应用</title>
-    <link href="/monotonic-stack/"/>
-    <url>/monotonic-stack/</url>
-    
-    
-    <categories>
-      
-      <category>算法</category>
-      
-    </categories>
-    
-    
-    <tags>
-      
-      <tag>算法</tag>
-      
-    </tags>
-    
-  </entry>
-  
-  
-  
-  <entry>
     <title>开源轻量对象存储minio</title>
     <link href="/minio/"/>
     <url>/minio/</url>
@@ -2227,6 +2204,29 @@
       <tag>分布式系统</tag>
       
       <tag>分布式存储</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
+    <title>单调栈的一些应用</title>
+    <link href="/monotonic-stack/"/>
+    <url>/monotonic-stack/</url>
+    
+    
+    <categories>
+      
+      <category>算法</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>算法</tag>
       
     </tags>
     

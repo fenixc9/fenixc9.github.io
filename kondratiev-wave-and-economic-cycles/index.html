@@ -21,18 +21,16 @@
   <meta name="author" content="fenix">
   <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
   
-    <meta name="description" content="从 50–60 年的康波周期出发，结合 60 年理想嵌套图、1980–2040 真实年份对照图与五轮康波演进图，讲清技术革命驱动、四周期共振机制以及这一宏观框架的现实边界。">
+    <meta name="description" content="从 50–60 年的康波周期出发，通过交互式 60 年四周期嵌套图、1980–2040 真实年份对照图与五轮康波演进图，讲清技术革命驱动、四周期共振机制以及这一宏观框架的现实边界。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="图解康波周期与四周期嵌套">
 <meta property="og:url" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/index.html">
 <meta property="og:site_name" content="ByteDrift">
-<meta property="og:description" content="从 50–60 年的康波周期出发，结合 60 年理想嵌套图、1980–2040 真实年份对照图与五轮康波演进图，讲清技术革命驱动、四周期共振机制以及这一宏观框架的现实边界。">
+<meta property="og:description" content="从 50–60 年的康波周期出发，通过交互式 60 年四周期嵌套图、1980–2040 真实年份对照图与五轮康波演进图，讲清技术革命驱动、四周期共振机制以及这一宏观框架的现实边界。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/five-kondratiev-waves.webp">
-<meta property="og:image" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/four-cycles-nested-60y.webp">
-<meta property="og:image" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/real-years-1980-2040.webp">
 <meta property="article:published_time" content="2026-12-25T13:55:00.000Z">
-<meta property="article:modified_time" content="2026-12-25T13:53:32.377Z">
+<meta property="article:modified_time" content="2026-12-25T14:22:49.441Z">
 <meta property="article:author" content="fenix">
 <meta property="article:tag" content="宏观周期">
 <meta property="article:tag" content="经济学">
@@ -326,7 +324,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          3.8k 字
+          14k 字
         
       </span>
     
@@ -337,7 +335,7 @@
         
         
         
-          11 分钟
+          38 分钟
         
       </span>
     
@@ -374,7 +372,7 @@
               <div class="markdown-body">
                 
                 <p>在宏观经济与资产配置的讨论里，“康波周期”是一个高频词。它的全称是<strong>康德拉季耶夫周期（Kondratiev Wave，简称 K-Wave）</strong>，指的是资本主义经济中一种长达 50 至 60 年的长期波动规律。</p>
-<p>和日常新闻里常看到的季度 GDP、月度 PMI 起伏不同，康波关注的是半个世纪尺度的技术更替与产业迁移；但现实中的经济体感，又从来不是单一条长波决定的，而是长波与房地产、设备投资、企业库存等中短周期叠加嵌套的结果。本文用三张图把康波周期的来源、四个阶段、四周期嵌套机制，以及 1980 至 2040 年的真实年份对照一次讲清楚。</p>
+<p>和日常新闻里常看到的季度 GDP、月度 PMI 起伏不同，康波关注的是半个世纪尺度的技术更替与产业迁移；但现实中的经济体感，又从来不是单一条长波决定的，而是长波与房地产、设备投资、企业库存等中短周期叠加嵌套的结果。本文结合两张可交互的多周期嵌套图与五轮康波历史脉络，把康波周期的来源、四个阶段、共振机制以及 1980 至 2040 年的真实年份对照一次讲清楚。</p>
 <span id="more"></span>
 
 <h2 id="康波周期从何而来"><a href="#康波周期从何而来" class="headerlink" title="康波周期从何而来"></a>康波周期从何而来</h2><p>20 世纪 20 年代，苏联经济学家尼古拉·康德拉季耶夫整理了英、法、美等主要资本主义国家近 140 年的物价、利率、工资、产出与外贸数据，发现这些指标背后存在一种持续约 50 至 60 年的长期循环。</p>
@@ -437,16 +435,470 @@
 <li><strong>朱格拉周期（7–10 年）</strong>：企业资本开支（CapEx）与固定资产折旧更新驱动，对应制造业产能扩张与出清。</li>
 <li><strong>基钦周期（3–4 年）</strong>：企业主动补库存与被动去库存驱动，是最短、最贴近 PMI 与股市短期景气轮动的商业周期。</li>
 </ul>
-<p><img src="/kondratiev-wave-and-economic-cycles/four-cycles-nested-60y.webp" srcset="/img/loading.gif" lazyload alt="宏观经济四周期嵌套模型与比例关系"></p>
-<p><em>ByteDrift 绘制，2026-12-25。基于熊彼特标准周期嵌套框架绘制的 60 年理想谐波示意，红线为四条分周期叠加后的合成经济波动。</em></p>
+<p>点击下方交互图的图例可以单独开关任意一条周期曲线，在图上移动鼠标或点击拖动可以查看任意年份的四周期叠加状态。</p>
+
+<style>
+.kw-widget {
+  --kw-sum: #ef4444;
+  --kw-k:   #3b82f6;
+  --kw-z:   #10b981;
+  --kw-j:   #f59e0b;
+  --kw-c:   #a855f7;
+  margin: 1.5rem 0;
+  padding: 16px;
+  border: 1px solid var(--line-color, #e4e6de);
+  border-radius: 10px;
+  background: var(--body-bg-color, #faf9f6);
+  color: var(--text-color, #242b28);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.kw-head { margin-bottom: 10px; }
+.kw-title { font-size: 15px; font-weight: 700; color: var(--text-color, #242b28); margin: 0 0 2px; }
+.kw-sub { font-size: 12px; color: var(--sec-text-color, #727970); margin: 0; }
+.kw-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.kw-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1.5px solid var(--pill-c, var(--line-color, #e4e6de));
+  background: var(--body-bg-color, #faf9f6);
+  color: var(--text-color, #242b28);
+  font-size: 12px; font-weight: 600; cursor: pointer; user-select: none;
+  transition: opacity .15s ease, background .15s ease;
+}
+.kw-pill:hover { background: var(--button-hover-bg-color, #e8ede6); }
+.kw-pill.off { opacity: .36; border-color: var(--line-color, #e4e6de); text-decoration: line-through; }
+.kw-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.kw-line-dot { width: 14px; height: 3px; border-radius: 2px; flex-shrink: 0; display: inline-block; }
+.kw-mini-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.kw-readout {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 9px 12px; margin-bottom: 10px; border-radius: 8px;
+  background: var(--button-bg-color, #f0f1eb);
+  font-size: 12px; color: var(--sec-text-color, #727970);
+}
+.kw-readout-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.kw-readout strong { color: var(--text-color, #242b28); font-weight: 600; }
+.kw-readout-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.kw-readout-ctx {
+  font-size: 12px; color: var(--text-color, #242b28);
+  padding-top: 6px; border-top: 1px dashed var(--line-color, #e4e6de);
+}
+.kw-badge {
+  display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
+  background: var(--body-bg-color, #faf9f6);
+  border: 1px solid var(--line-color, #e4e6de);
+  color: var(--text-color, #242b28); font-weight: 600; font-size: 11.5px;
+}
+.kw-badge-proj {
+  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
+  background: var(--post-link-color, #397264); color: #fff; font-size: 10.5px; font-weight: 600;
+}
+.kw-svg-wrap { width: 100%; overflow: hidden; }
+.kw-svg-wrap svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.kw-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.kw-jump-label { font-size: 11.5px; color: var(--sec-text-color, #727970); }
+.kw-jump-btn {
+  padding: 3px 8px; border-radius: 6px;
+  border: 1px solid var(--line-color, #e4e6de);
+  background: var(--button-bg-color, #f0f1eb);
+  color: var(--text-color, #242b28);
+  font-size: 11.5px; cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+.kw-jump-btn:hover { background: var(--button-hover-bg-color, #e8ede6); border-color: var(--post-link-color, #397264); }
+.kw-ratio { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-color, #e4e6de); }
+.kw-ratio-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px;
+  font-size: 12.5px; font-weight: 650; margin-bottom: 8px; color: var(--text-color, #242b28);
+}
+.kw-ratio-head span { font-weight: 400; font-size: 11.5px; color: var(--sec-text-color, #727970); }
+.kw-ratio-list { display: flex; flex-direction: column; gap: 7px; }
+.kw-ratio-row { display: grid; grid-template-columns: 146px 1fr 72px; align-items: center; gap: 8px; }
+.kw-ratio-name { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.kw-ratio-sub { font-size: 11px; color: var(--sec-text-color, #727970); font-weight: 400; }
+.kw-ratio-track { display: grid; gap: 3px; height: 14px; }
+.kw-ratio-seg { border-radius: 3px; opacity: .88; }
+.kw-ratio-cnt { font-size: 11.5px; color: var(--sec-text-color, #727970); text-align: right; font-variant-numeric: tabular-nums; }
+.kw-hint { margin-top: 8px; font-size: 11.5px; color: var(--sec-text-color, #727970); }
+.kw-wave { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .16s ease; }
+.kw-wave.hidden { opacity: 0 !important; }
+@media (max-width: 600px) {
+  .kw-widget { padding: 12px; }
+  .kw-ratio-row { grid-template-columns: 1fr; gap: 3px; }
+  .kw-ratio-cnt { text-align: left; }
+}
+</style>
+<div class="kw-widget" id="kw-nested-60y">
+  <div class="kw-head">
+    <div class="kw-title">宏观经济四周期嵌套模型（60 年完整康波示意）</div>
+    <p class="kw-sub">点击图例开关曲线，移动鼠标或点击波形查看任意年份状态</p>
+  </div>
+  <div class="kw-controls">
+    <button type="button" class="kw-pill" data-key="sum" style="--pill-c:var(--kw-sum)"><span class="kw-line-dot" style="background:var(--kw-sum)"></span>合成波动（红）</button>
+    <button type="button" class="kw-pill" data-key="k" style="--pill-c:var(--kw-k)"><span class="kw-dot" style="background:var(--kw-k)"></span>康波 · 60年（蓝）</button>
+    <button type="button" class="kw-pill" data-key="z" style="--pill-c:var(--kw-z)"><span class="kw-dot" style="background:var(--kw-z)"></span>库兹涅茨 · 20年（绿）</button>
+    <button type="button" class="kw-pill" data-key="j" style="--pill-c:var(--kw-j)"><span class="kw-dot" style="background:var(--kw-j)"></span>朱格拉 · 8.6年（橙）</button>
+    <button type="button" class="kw-pill" data-key="c" style="--pill-c:var(--kw-c)"><span class="kw-dot" style="background:var(--kw-c)"></span>基钦 · 3.5年（紫）</button>
+  </div>
+  <div class="kw-readout">
+    <div class="kw-readout-top">
+      <span class="kw-badge" data-r="phase">繁荣期（春/夏）</span>
+      <span class="kw-readout-item">位置：<strong data-r="year">第 15.0 年</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-k)"></span>康波：<strong data-r="k">—</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-z)"></span>库兹涅茨：<strong data-r="z">—</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-j)"></span>朱格拉：<strong data-r="j">—</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-c)"></span>基钦：<strong data-r="c">—</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-sum)"></span>体感：<strong data-r="state">—</strong></span>
+    </div>
+  </div>
+  <div class="kw-svg-wrap"><svg data-svg="1" viewBox="0 0 860 320" role="img" aria-label="60年宏观经济四周期嵌套交互图"></svg></div>
+  <div class="kw-ratio">
+    <div class="kw-ratio-head">周期嵌套比例关系<span>1 轮康波 ≈ 3 轮库兹涅茨 ≈ 6–7 轮朱格拉 ≈ 15–18 轮基钦</span></div>
+    <div class="kw-ratio-list">
+      <div class="kw-ratio-row"><div class="kw-ratio-name"><span class="kw-dot" style="background:var(--kw-k)"></span>康波周期 <span class="kw-ratio-sub">50–60年</span></div><div class="kw-ratio-track" style="grid-template-columns:repeat(1,1fr)"><div class="kw-ratio-seg" style="background:var(--kw-k)"></div></div><div class="kw-ratio-cnt">1 轮</div></div>
+      <div class="kw-ratio-row"><div class="kw-ratio-name"><span class="kw-dot" style="background:var(--kw-z)"></span>库兹涅茨 <span class="kw-ratio-sub">15–25年</span></div><div class="kw-ratio-track" style="grid-template-columns:repeat(3,1fr)"><div class="kw-ratio-seg" style="background:var(--kw-z)"></div><div class="kw-ratio-seg" style="background:var(--kw-z)"></div><div class="kw-ratio-seg" style="background:var(--kw-z)"></div></div><div class="kw-ratio-cnt">约 3 轮</div></div>
+      <div class="kw-ratio-row"><div class="kw-ratio-name"><span class="kw-dot" style="background:var(--kw-j)"></span>朱格拉 <span class="kw-ratio-sub">7–10年</span></div><div class="kw-ratio-track" style="grid-template-columns:repeat(7,1fr)"><div class="kw-ratio-seg" style="background:var(--kw-j)"></div><div class="kw-ratio-seg" style="background:var(--kw-j)"></div><div class="kw-ratio-seg" style="background:var(--kw-j)"></div><div class="kw-ratio-seg" style="background:var(--kw-j)"></div><div class="kw-ratio-seg" style="background:var(--kw-j)"></div><div class="kw-ratio-seg" style="background:var(--kw-j)"></div><div class="kw-ratio-seg" style="background:var(--kw-j)"></div></div><div class="kw-ratio-cnt">约 6–7 轮</div></div>
+      <div class="kw-ratio-row"><div class="kw-ratio-name"><span class="kw-dot" style="background:var(--kw-c)"></span>基钦周期 <span class="kw-ratio-sub">3–4年</span></div><div class="kw-ratio-track" style="grid-template-columns:repeat(17,1fr)"><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div><div class="kw-ratio-seg" style="background:var(--kw-c)"></div></div><div class="kw-ratio-cnt">约 15–18 轮</div></div>
+    </div>
+  </div>
+</div>
+
+
+<p><em>ByteDrift 交互图解，2026-12-25。基于熊彼特标准周期嵌套框架构建的 60 年理想谐波示意，红线为四条分周期叠加后的合成经济波动。</em></p>
 <p>从上图可以直观看出嵌套的核心含义：大致上，<strong>1 轮康波 ≈ 3 轮库兹涅茨 ≈ 6–7 轮朱格拉 ≈ 15–18 轮基钦</strong>。红色合成曲线揭示了两个在现实中极易误判的现象：</p>
 <ul>
 <li><strong>同向共振放大极端波动</strong>：当长、中、短四条周期恰好同时上行至高位（如第 15 年附近），经济会呈现烈火烹油般的超级繁荣；当四条周期同时下行探底（如第 45 年附近），普通的库存调整就可能演变成系统性的深度危机。</li>
 <li><strong>长波位置决定短周期的弹性</strong>：同样是一轮 3–4 年的基钦补库，如果发生在康波繁荣期，往往能顺势推高通胀与盈利；但如果发生在康波萧条期，即便库存周期或设备周期阶段性抬头，红色合成曲线也大多只是趋势线下方的一次“弱反弹”。反之，康波繁荣期里的短周期衰退，通常也比萧条期里的衰退温和得多。</li>
 </ul>
-<h2 id="把横轴放回真实年份：1980–2040-对照"><a href="#把横轴放回真实年份：1980–2040-对照" class="headerlink" title="把横轴放回真实年份：1980–2040 对照"></a>把横轴放回真实年份：1980–2040 对照</h2><p>抽象的“第 0 年到第 60 年”有助于理解叠加原理，但要检验这套框架的解释力，还是得落回真实历史年份。下面这张图以 <strong>第五轮康波</strong>（IT 与互联网）为主轴，把四条周期按近四十余年较公认的主要低谷做了理想化校准，并在 2026 年右侧以虚线延伸至 2040 年作为节奏示意。</p>
-<p><img src="/kondratiev-wave-and-economic-cycles/real-years-1980-2040.webp" srcset="/img/loading.gif" lazyload alt="第五轮康波与四周期真实年份对照（1980–2040）"></p>
-<p><em>ByteDrift 绘制，2026-12-25。实线区（1980–2026）按各周期主要历史低谷校准（康波 1978&#x2F;2028、库兹涅茨 1992&#x2F;2010、朱格拉 1982&#x2F;1991&#x2F;2001&#x2F;2009&#x2F;2019、基钦 2009&#x2F;2013&#x2F;2016&#x2F;2020&#x2F;2023.7）；虚线区（2026–2040）仅作周期节奏推演示意，并非精确预测或原始 GDP 数据。</em></p>
+<h2 id="把横轴放回真实年份：1980–2040-对照"><a href="#把横轴放回真实年份：1980–2040-对照" class="headerlink" title="把横轴放回真实年份：1980–2040 对照"></a>把横轴放回真实年份：1980–2040 对照</h2><p>抽象的“第 0 年到第 60 年”有助于理解叠加原理，但要检验这套框架的解释力，还是得落回真实历史年份。下面这张交互图以 <strong>第五轮康波</strong>（IT 与互联网）为主轴，把四条周期按近四十余年较公认的主要低谷做了理想化校准，并在 2026 年右侧以虚线延伸至 2040 年作为节奏示意。你可以直接点击图下的关键年份按钮，或拖动指针查看不同年代的宏观背景。</p>
+
+<div class="kw-widget" id="kw-real-years">
+  <div class="kw-head">
+    <div class="kw-title">第五轮康波与四周期真实年份对照（1980–2040）</div>
+    <p class="kw-sub">1980–2026 为按主要历史拐点校准的实线模型，2026–2040 为虚线节奏推演区</p>
+  </div>
+  <div class="kw-controls">
+    <button type="button" class="kw-pill" data-key="sum" style="--pill-c:var(--kw-sum)"><span class="kw-line-dot" style="background:var(--kw-sum)"></span>合成波动（红）</button>
+    <button type="button" class="kw-pill" data-key="k" style="--pill-c:var(--kw-k)"><span class="kw-dot" style="background:var(--kw-k)"></span>康波 · 50年（蓝）</button>
+    <button type="button" class="kw-pill" data-key="z" style="--pill-c:var(--kw-z)"><span class="kw-dot" style="background:var(--kw-z)"></span>库兹涅茨 · 18年（绿）</button>
+    <button type="button" class="kw-pill" data-key="j" style="--pill-c:var(--kw-j)"><span class="kw-dot" style="background:var(--kw-j)"></span>朱格拉 · 9.2年（橙）</button>
+    <button type="button" class="kw-pill" data-key="c" style="--pill-c:var(--kw-c)"><span class="kw-dot" style="background:var(--kw-c)"></span>基钦 · 3.5年（紫）</button>
+  </div>
+  <div class="kw-readout">
+    <div class="kw-readout-top">
+      <span class="kw-badge" data-r="phase">第5轮 · 萧条期</span>
+      <span class="kw-readout-item">年份：<strong data-r="year">2026 年</strong> <span class="kw-badge-proj" data-r="tag" style="display:none">推演区</span></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-k)"></span>康波：<strong data-r="k">—</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-z)"></span>地产：<strong data-r="z">—</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-j)"></span>设备：<strong data-r="j">—</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-c)"></span>库存：<strong data-r="c">—</strong></span>
+      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-sum)"></span>合成：<strong data-r="state">—</strong></span>
+    </div>
+    <div class="kw-readout-ctx" data-r="ctx">—</div>
+  </div>
+  <div class="kw-svg-wrap"><svg data-svg="2" viewBox="0 0 880 356" role="img" aria-label="1980至2040年宏观经济四周期真实年份交互对照图"></svg></div>
+  <div class="kw-jumps">
+    <span class="kw-jump-label">关键年份：</span>
+    <button type="button" class="kw-jump-btn" data-yr="1982">1982 走出滞胀</button>
+    <button type="button" class="kw-jump-btn" data-yr="2000">2000 科网高潮</button>
+    <button type="button" class="kw-jump-btn" data-yr="2009">2009 金融危机底</button>
+    <button type="button" class="kw-jump-btn" data-yr="2020">2020 疫情冲击</button>
+    <button type="button" class="kw-jump-btn" data-yr="2026">2026 当前</button>
+    <button type="button" class="kw-jump-btn" data-yr="2035">2035 展望</button>
+  </div>
+  <div class="kw-hint">注：实线区按各周期主要历史低谷校准（非原始 GDP 折线）；2026 年右侧虚线仅作周期节奏推演，不构成精确年份预测。</div>
+</div>
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var COLORS = { k: "#3b82f6", z: "#10b981", j: "#f59e0b", c: "#a855f7", sum: "#ef4444" };
+  var KEYS = ["c", "j", "z", "k", "sum"];
+  var SW = { c: 1.5, j: 2.0, z: 2.2, k: 3.1, sum: 2.8 };
+  function el(tag, attrs, txt) {
+    var n = document.createElementNS(NS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+    if (txt !== undefined) n.textContent = txt;
+    return n;
+  }
+  function dirText(d) {
+    if (Math.abs(d) < 0.015) return "拐点";
+    return d > 0 ? "↑上行" : "↓下行";
+  }
+  function feelText(v) {
+    if (v > 1.1) return "多周期正向共振";
+    if (v > 0.35) return "高于趋势扩张";
+    if (v < -1.1) return "多周期负向共振";
+    if (v < -0.35) return "低于趋势承压";
+    return "温和震荡";
+  }
+  /* Widget 1: 60-year idealized nesting */
+  (function init60() {
+    var root = document.getElementById("kw-nested-60y");
+    if (!root) return;
+    var svg = root.querySelector("svg[data-svg='1']");
+    var W = 860, H = 320, padL = 44, padR = 16, padT = 46, padB = 32;
+    var plotW = W - padL - padR, plotH = H - padT - padB, midY = padT + plotH / 2;
+    var T = 60, maxVal = 2.15;
+    var xOf = function (t) { return padL + (t / T) * plotW; };
+    var yOf = function (v) { return midY - (v / maxVal) * (plotH / 2); };
+    function vals(t) {
+      var dt = t - 15;
+      var k = 1.00 * Math.cos(2 * Math.PI * 1 * dt / 60);
+      var z = 0.38 * Math.cos(2 * Math.PI * 3 * dt / 60);
+      var j = 0.24 * Math.cos(2 * Math.PI * 7 * dt / 60);
+      var c = 0.13 * Math.cos(2 * Math.PI * 17 * dt / 60);
+      return { k: k, z: z, j: j, c: c, sum: k + z + j + c };
+    }
+    function derivs(t) {
+      var dt = t - 15;
+      return {
+        k: -1.00 * (2 * Math.PI * 1 / 60) * Math.sin(2 * Math.PI * 1 * dt / 60),
+        z: -0.38 * (2 * Math.PI * 3 / 60) * Math.sin(2 * Math.PI * 3 * dt / 60),
+        j: -0.24 * (2 * Math.PI * 7 / 60) * Math.sin(2 * Math.PI * 7 * dt / 60),
+        c: -0.13 * (2 * Math.PI * 17 / 60) * Math.sin(2 * Math.PI * 17 * dt / 60)
+      };
+    }
+    var phases = [
+      { s: 0, e: 15, fill: "#10b981", t: "繁荣期（春/夏）", sub: "新技术扩散 · 趋势上方扩张" },
+      { s: 15, e: 30, fill: "#f59e0b", t: "衰退期（秋）", sub: "见顶回落 · 过剩与通胀抬头" },
+      { s: 30, e: 45, fill: "#ef4444", t: "萧条期（冬）", sub: "债务出清 · 底部孕育新技术" },
+      { s: 45, e: 60, fill: "#3b82f6", t: "回升期（早春）", sub: "触底修复 · 新基建启动" }
+    ];
+    phases.forEach(function (p, i) {
+      var x1 = xOf(p.s), x2 = xOf(p.e);
+      svg.appendChild(el("rect", { x: x1, y: padT, width: x2 - x1, height: plotH, fill: p.fill, opacity: 0.06 }));
+      if (i > 0) svg.appendChild(el("line", { x1: x1, y1: padT, x2: x1, y2: padT + plotH, stroke: "var(--line-color,#e4e6de)" }));
+      var cx = (x1 + x2) / 2;
+      svg.appendChild(el("text", { x: cx, y: 18, "text-anchor": "middle", fill: "var(--text-color,#242b28)", "font-size": 12, "font-weight": 700 }, p.t));
+      svg.appendChild(el("text", { x: cx, y: 34, "text-anchor": "middle", fill: "var(--sec-text-color,#727970)", "font-size": 10.5 }, p.sub));
+    });
+    svg.appendChild(el("line", { x1: padL, y1: padT, x2: padL + plotW, y2: padT, stroke: "var(--line-color,#e4e6de)" }));
+    svg.appendChild(el("line", { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: "var(--line-color,#e4e6de)" }));
+    svg.appendChild(el("line", { x1: padL, y1: midY, x2: padL + plotW, y2: midY, stroke: "var(--sec-text-color,#727970)", "stroke-dasharray": "4 4", opacity: 0.6 }));
+    svg.appendChild(el("text", { x: padL - 8, y: padT + 10, "text-anchor": "end", fill: "var(--sec-text-color,#727970)", "font-size": 11 }, "景气"));
+    svg.appendChild(el("text", { x: padL - 8, y: midY + 4, "text-anchor": "end", fill: "var(--sec-text-color,#727970)", "font-size": 11 }, "趋势"));
+    svg.appendChild(el("text", { x: padL - 8, y: padT + plotH - 2, "text-anchor": "end", fill: "var(--sec-text-color,#727970)", "font-size": 11 }, "承压"));
+    for (var yr = 0; yr <= 60; yr += 10) {
+      var xt = xOf(yr);
+      svg.appendChild(el("line", { x1: xt, y1: padT + plotH, x2: xt, y2: padT + plotH + 5, stroke: "var(--line-color,#e4e6de)" }));
+      svg.appendChild(el("text", { x: xt, y: padT + plotH + 19, "text-anchor": "middle", fill: "var(--sec-text-color,#727970)", "font-size": 11 }, yr === 0 ? "第0年" : yr + "年"));
+    }
+    var paths = {};
+    KEYS.forEach(function (key) {
+      var d = "";
+      for (var i = 0; i <= 480; i++) {
+        var t = (i / 480) * T;
+        d += (i === 0 ? "M" : "L") + xOf(t).toFixed(2) + "," + yOf(vals(t)[key]).toFixed(2) + " ";
+      }
+      var p = el("path", { d: d, class: "kw-wave", stroke: COLORS[key], "stroke-width": SW[key], opacity: key === "c" ? 0.88 : 1 });
+      svg.appendChild(p);
+      paths[key] = p;
+    });
+    function addCallout(t, label, dx, dy) {
+      var x = xOf(t), y = yOf(vals(t).sum), bw = label.length * 11 + 16;
+      var bx = Math.min(Math.max(x + dx - bw / 2, padL + 4), padL + plotW - bw - 4);
+      var by = Math.min(Math.max(y + dy, padT + 4), padT + plotH - 24);
+      svg.appendChild(el("line", { x1: x, y1: y, x2: bx + (dx > 0 ? 0 : bw), y2: by + 10, stroke: "var(--sec-text-color,#727970)", "stroke-dasharray": "2 2" }));
+      svg.appendChild(el("rect", { x: bx, y: by, width: bw, height: 20, rx: 5, fill: "var(--body-bg-color,#faf9f6)", stroke: "var(--line-color,#e4e6de)" }));
+      svg.appendChild(el("text", { x: bx + bw / 2, y: by + 13.5, "text-anchor": "middle", fill: "var(--text-color,#242b28)", "font-size": 10.5, "font-weight": 600 }, label));
+    }
+    addCallout(15, "四周期正向共振高点", 88, -10);
+    addCallout(45, "四周期负向共振谷底", -88, -10);
+    var cross = el("line", { x1: xOf(15), y1: padT, x2: xOf(15), y2: padT + plotH, stroke: "var(--text-color,#242b28)", "stroke-dasharray": "3 3", opacity: 0.55 });
+    svg.appendChild(cross);
+    var dots = {};
+    KEYS.forEach(function (k) {
+      var c = el("circle", { cx: xOf(15), cy: yOf(vals(15)[k]), r: k === "sum" ? 5 : 3.6, fill: COLORS[k], stroke: "var(--body-bg-color,#faf9f6)", "stroke-width": 1.6 });
+      svg.appendChild(c);
+      dots[k] = c;
+    });
+    var overlay = el("rect", { x: padL, y: padT, width: plotW, height: plotH, fill: "transparent", style: "cursor:crosshair" });
+    svg.appendChild(overlay);
+    var st = { k: true, z: true, j: true, c: true, sum: true };
+    function upd(t) {
+      t = Math.max(0, Math.min(T, t));
+      var v = vals(t), d = derivs(t), x = xOf(t);
+      cross.setAttribute("x1", x.toFixed(1)); cross.setAttribute("x2", x.toFixed(1));
+      KEYS.forEach(function (k) {
+        dots[k].setAttribute("cx", x.toFixed(1));
+        dots[k].setAttribute("cy", yOf(v[k]).toFixed(1));
+        dots[k].style.display = st[k] ? "" : "none";
+      });
+      var p = phases.find(function (ph) { return t >= ph.s && t <= ph.e; }) || phases[0];
+      root.querySelector("[data-r='phase']").textContent = p.t;
+      root.querySelector("[data-r='year']").textContent = "第 " + t.toFixed(1) + " 年";
+      root.querySelector("[data-r='k']").textContent = (v.k >= 0 ? "高位" : "低位") + dirText(d.k);
+      root.querySelector("[data-r='z']").textContent = dirText(d.z);
+      root.querySelector("[data-r='j']").textContent = dirText(d.j);
+      root.querySelector("[data-r='c']").textContent = dirText(d.c);
+      root.querySelector("[data-r='state']").textContent = feelText(v.sum);
+    }
+    function toT(cx) {
+      var r = svg.getBoundingClientRect();
+      return ((cx - r.left) * (W / r.width) - padL) / plotW * T;
+    }
+    overlay.addEventListener("pointermove", function (e) { upd(toT(e.clientX)); });
+    overlay.addEventListener("pointerdown", function (e) { upd(toT(e.clientX)); });
+    root.querySelectorAll(".kw-pill").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var k = btn.getAttribute("data-key");
+        st[k] = !st[k];
+        btn.classList.toggle("off", !st[k]);
+        paths[k].classList.toggle("hidden", !st[k]);
+        dots[k].style.display = st[k] ? "" : "none";
+      });
+    });
+    upd(15);
+  })();
+  /* Widget 2: Real years 1980-2040 */
+  (function initReal() {
+    var root = document.getElementById("kw-real-years");
+    if (!root) return;
+    var svg = root.querySelector("svg[data-svg='2']");
+    var W = 880, H = 356, padL = 44, padR = 16, padT = 50, padB = 56;
+    var plotW = W - padL - padR, plotH = H - padT - padB, midY = padT + plotH / 2;
+    var Y0 = 1980, Y1 = 2040, NOW = 2026, maxVal = 2.05;
+    var xOf = function (yr) { return padL + ((yr - Y0) / (Y1 - Y0)) * plotW; };
+    var yOf = function (v) { return midY - (v / maxVal) * (plotH / 2); };
+    var params = {
+      k: { A: 1.00, T: 50.0, tr: 1978.0 },
+      z: { A: 0.38, T: 18.0, tr: 2010.0 },
+      j: { A: 0.24, T: 9.2,  tr: 2009.5 },
+      c: { A: 0.13, T: 3.5,  tr: 2020.2 }
+    };
+    function wv(yr, p) { return -p.A * Math.cos(2 * Math.PI * (yr - p.tr) / p.T); }
+    function wd(yr, p) { return p.A * (2 * Math.PI / p.T) * Math.sin(2 * Math.PI * (yr - p.tr) / p.T); }
+    function vals(yr) {
+      var k = wv(yr, params.k), z = wv(yr, params.z), j = wv(yr, params.j), c = wv(yr, params.c);
+      return { k: k, z: z, j: j, c: c, sum: k + z + j + c };
+    }
+    function derivs(yr) {
+      return { k: wd(yr, params.k), z: wd(yr, params.z), j: wd(yr, params.j), c: wd(yr, params.c) };
+    }
+    var phases = [
+      { s: 1980, e: 1991, fill: "#3b82f6", t: "回升期", sub: "1980–1991 · PC兴起" },
+      { s: 1991, e: 2004, fill: "#10b981", t: "繁荣期", sub: "1991–2004 · 互联网/WTO" },
+      { s: 2004, e: 2015, fill: "#f59e0b", t: "衰退期", sub: "2004–2015 · 商品/次贷/QE" },
+      { s: 2015, e: 2028, fill: "#ef4444", t: "萧条期", sub: "2015–2028 · 出清与AI孕育" },
+      { s: 2028, e: 2040, fill: "#3b82f6", t: "第6轮回升", sub: "2028–2040 · 推演展望" }
+    ];
+    phases.forEach(function (p, i) {
+      var x1 = xOf(p.s), x2 = xOf(p.e);
+      svg.appendChild(el("rect", { x: x1, y: padT, width: x2 - x1, height: plotH, fill: p.fill, opacity: 0.055 }));
+      if (i > 0) svg.appendChild(el("line", { x1: x1, y1: padT, x2: x1, y2: padT + plotH, stroke: "var(--line-color,#e4e6de)" }));
+      var cx = (x1 + x2) / 2;
+      svg.appendChild(el("text", { x: cx, y: 18, "text-anchor": "middle", fill: "var(--text-color,#242b28)", "font-size": 11.5, "font-weight": 700 }, p.t));
+      svg.appendChild(el("text", { x: cx, y: 34, "text-anchor": "middle", fill: "var(--sec-text-color,#727970)", "font-size": 10 }, p.sub));
+    });
+    svg.appendChild(el("rect", { x: xOf(NOW), y: padT, width: xOf(Y1) - xOf(NOW), height: plotH, fill: "var(--sec-text-color,#727970)", opacity: 0.07 }));
+    svg.appendChild(el("line", { x1: padL, y1: padT, x2: padL + plotW, y2: padT, stroke: "var(--line-color,#e4e6de)" }));
+    svg.appendChild(el("line", { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: "var(--line-color,#e4e6de)" }));
+    svg.appendChild(el("line", { x1: padL, y1: midY, x2: padL + plotW, y2: midY, stroke: "var(--sec-text-color,#727970)", "stroke-dasharray": "4 4", opacity: 0.6 }));
+    svg.appendChild(el("text", { x: padL - 8, y: padT + 10, "text-anchor": "end", fill: "var(--sec-text-color,#727970)", "font-size": 11 }, "景气"));
+    svg.appendChild(el("text", { x: padL - 8, y: midY + 4, "text-anchor": "end", fill: "var(--sec-text-color,#727970)", "font-size": 11 }, "趋势"));
+    svg.appendChild(el("text", { x: padL - 8, y: padT + plotH - 2, "text-anchor": "end", fill: "var(--sec-text-color,#727970)", "font-size": 11 }, "承压"));
+    for (var yr = Y0; yr <= Y1; yr += 5) {
+      var xt = xOf(yr);
+      svg.appendChild(el("line", { x1: xt, y1: padT + plotH, x2: xt, y2: padT + plotH + 5, stroke: "var(--line-color,#e4e6de)" }));
+      svg.appendChild(el("text", { x: xt, y: padT + plotH + 18, "text-anchor": "middle", fill: "var(--sec-text-color,#727970)", "font-size": 11 }, String(yr)));
+    }
+    [
+      { yr: 1982, label: "82滞胀底" }, { yr: 1991, label: "91冷战终" },
+      { yr: 2001, label: "01入世/科网" }, { yr: 2008.5, label: "08次贷危机" },
+      { yr: 2020, label: "20疫情" }, { yr: 2031, label: "AI扩散?" }
+    ].forEach(function (ev) {
+      var xe = xOf(ev.yr);
+      svg.appendChild(el("line", { x1: xe, y1: padT + plotH + 24, x2: xe, y2: padT + plotH + 31, stroke: "var(--sec-text-color,#727970)", opacity: 0.6 }));
+      svg.appendChild(el("text", { x: xe, y: padT + plotH + 44, "text-anchor": "middle", fill: "var(--sec-text-color,#727970)", "font-size": 10 }, ev.label));
+    });
+    function build(key, yS, yE, steps) {
+      var d = "";
+      for (var i = 0; i <= steps; i++) {
+        var yv = yS + (i / steps) * (yE - yS);
+        d += (i === 0 ? "M" : "L") + xOf(yv).toFixed(2) + "," + yOf(vals(yv)[key]).toFixed(2) + " ";
+      }
+      return d;
+    }
+    var pairs = {};
+    KEYS.forEach(function (key) {
+      var p1 = el("path", { d: build(key, Y0, NOW, 380), class: "kw-wave", stroke: COLORS[key], "stroke-width": SW[key], opacity: key === "c" ? 0.88 : 1 });
+      var p2 = el("path", { d: build(key, NOW, Y1, 140), class: "kw-wave", stroke: COLORS[key], "stroke-width": SW[key], "stroke-dasharray": "5 4", opacity: 0.62 });
+      svg.appendChild(p1); svg.appendChild(p2);
+      pairs[key] = [p1, p2];
+    });
+    var xNow = xOf(NOW);
+    svg.appendChild(el("line", { x1: xNow, y1: padT, x2: xNow, y2: padT + plotH, stroke: "var(--text-color,#242b28)", "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0.75 }));
+    svg.appendChild(el("rect", { x: xNow - 32, y: padT + 4, width: 64, height: 18, rx: 9, fill: "var(--text-color,#242b28)" }));
+    svg.appendChild(el("text", { x: xNow, y: padT + 16.5, "text-anchor": "middle", fill: "var(--body-bg-color,#faf9f6)", "font-size": 10.5, "font-weight": 700 }, "当前 2026"));
+    var cross = el("line", { x1: xNow, y1: padT, x2: xNow, y2: padT + plotH, stroke: "var(--text-color,#242b28)", "stroke-dasharray": "3 3", opacity: 0.55 });
+    svg.appendChild(cross);
+    var dots = {};
+    KEYS.forEach(function (k) {
+      var c = el("circle", { cx: xNow, cy: yOf(vals(NOW)[k]), r: k === "sum" ? 5 : 3.6, fill: COLORS[k], stroke: "var(--body-bg-color,#faf9f6)", "stroke-width": 1.6 });
+      svg.appendChild(c);
+      dots[k] = c;
+    });
+    var overlay = el("rect", { x: padL, y: padT, width: plotW, height: plotH, fill: "transparent", style: "cursor:crosshair" });
+    svg.appendChild(overlay);
+    var st = { k: true, z: true, j: true, c: true, sum: true };
+    function eraCtx(yr) {
+      if (yr < 1985) return "历史背景：沃尔克高利率遏制 70 年代滞胀，全球经济于 1982 年触底，个人电脑（PC）开启第五轮康波回升。";
+      if (yr < 1991) return "历史背景：第四轮旧产能出清完毕，美股开启长牛，日本经历资产泡沫，信息技术基础设施开始铺开。";
+      if (yr < 1999) return "历史背景：冷战结束叠加互联网商业化爆发，全球进入高增长、低通胀的第五轮康波繁荣黄金期。";
+      if (yr < 2005) return "历史背景：2000 科网泡沫短暂刺破后，2001 中国加入 WTO 接棒全球化红利，康波繁荣推向高潮。";
+      if (yr < 2011) return "历史背景：2004 起资源瓶颈与大宗商品超级牛市显现，2008 美国次贷危机引发全球地产与设备周期共振探底。";
+      if (yr < 2016) return "历史背景：各国央行推出多轮 QE 托底，移动互联网带来局部亮点，但全球增速中枢整体下移、大宗商品于 2015 见底。";
+      if (yr < 2022) return "历史背景：第五轮康波步入萧条前半段，贸易摩擦与 2020 全球疫情打断供应链，2021 财政刺激催生短周期补库潮。";
+      if (yr <= 2026.5) return "当前阶段（2026）：处于第五轮康波萧条尾声与筑底区，高债务与传统地产承压，但 AI 与新能源资本开支正在底部孕育第六轮长波。";
+      if (yr < 2031) return "推演区间：若地产与债务逐步出清，AI 应用与能源转型走向规模化商业落地，经济有望过渡至第六轮康波回升期。";
+      return "推演区间：模型示意第六轮康波（AI/新能源/生物科技）进入扩散与基础设施全面扩张阶段（仅供参考，非精确预测）。";
+    }
+    function upd(yr) {
+      yr = Math.max(Y0, Math.min(Y1, yr));
+      var v = vals(yr), d = derivs(yr), x = xOf(yr);
+      cross.setAttribute("x1", x.toFixed(1)); cross.setAttribute("x2", x.toFixed(1));
+      KEYS.forEach(function (k) {
+        dots[k].setAttribute("cx", x.toFixed(1));
+        dots[k].setAttribute("cy", yOf(v[k]).toFixed(1));
+        dots[k].style.display = st[k] ? "" : "none";
+      });
+      var p = phases.find(function (ph) { return yr >= ph.s && yr <= ph.e; }) || phases[0];
+      root.querySelector("[data-r='phase']").textContent = (yr >= 2028 ? "" : "第5轮 · ") + p.t;
+      root.querySelector("[data-r='year']").textContent = Math.round(yr) + " 年";
+      root.querySelector("[data-r='tag']").style.display = yr > NOW ? "inline-flex" : "none";
+      root.querySelector("[data-r='k']").textContent = (v.k >= 0 ? "高位" : "低位") + dirText(d.k);
+      root.querySelector("[data-r='z']").textContent = dirText(d.z);
+      root.querySelector("[data-r='j']").textContent = dirText(d.j);
+      root.querySelector("[data-r='c']").textContent = dirText(d.c);
+      root.querySelector("[data-r='state']").textContent = feelText(v.sum);
+      root.querySelector("[data-r='ctx']").textContent = eraCtx(yr);
+    }
+    function toYr(cx) {
+      var r = svg.getBoundingClientRect();
+      return Y0 + ((cx - r.left) * (W / r.width) - padL) / plotW * (Y1 - Y0);
+    }
+    overlay.addEventListener("pointermove", function (e) { upd(toYr(e.clientX)); });
+    overlay.addEventListener("pointerdown", function (e) { upd(toYr(e.clientX)); });
+    root.querySelectorAll(".kw-pill").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var k = btn.getAttribute("data-key");
+        st[k] = !st[k];
+        btn.classList.toggle("off", !st[k]);
+        pairs[k].forEach(function (p) { p.classList.toggle("hidden", !st[k]); });
+        dots[k].style.display = st[k] ? "" : "none";
+      });
+    });
+    root.querySelectorAll(".kw-jump-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { upd(Number(btn.getAttribute("data-yr"))); });
+    });
+    upd(NOW);
+  })();
+})();
+</script>
+
+
+<p><em>ByteDrift 交互图解，2026-12-25。实线区（1980–2026）按各周期主要历史低谷校准（康波 1978&#x2F;2028、库兹涅茨 1992&#x2F;2010、朱格拉 1982&#x2F;1991&#x2F;2001&#x2F;2009&#x2F;2019、基钦 2009&#x2F;2013&#x2F;2016&#x2F;2020&#x2F;2023.7）；虚线区（2026–2040）仅作周期节奏推演示意。</em></p>
 <p>把几个标志性年份对照进图中，能更清楚地看出多周期叠加如何塑造历史体感：</p>
 <ul>
 <li><strong>1982 年（走出滞胀）</strong>：美联储沃尔克高利率遏制了 1970 年代滞胀，朱格拉与康波低位共振后开启回升，个人电脑（PC）走入商业化，为第五轮康波奠基。</li>
