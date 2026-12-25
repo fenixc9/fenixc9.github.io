@@ -10,7 +10,21 @@
   <rights>All rights reserved 2026, fenix</rights>
   <subtitle>专注 AI Infra、云原生调度与分布式系统工程的技术博客</subtitle>
   <title>ByteDrift</title>
-  <updated>2026-12-24T06:11:13.688Z</updated>
+  <updated>2026-12-25T13:52:45.897Z</updated>
+  <entry>
+    <author>
+      <name>fenix</name>
+    </author>
+    <category term="经济学" scheme="https://fenixc9.github.io/categories/%E7%BB%8F%E6%B5%8E%E5%AD%A6/"/>
+    <category term="经济学" scheme="https://fenixc9.github.io/tags/%E7%BB%8F%E6%B5%8E%E5%AD%A6/"/>
+    <category term="宏观周期" scheme="https://fenixc9.github.io/tags/%E5%AE%8F%E8%A7%82%E5%91%A8%E6%9C%9F/"/>
+    <id>https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/</id>
+    <link href="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/"/>
+    <published>2026-12-25T13:55:00.000Z</published>
+    <summary>从 50–60 年的康波周期出发，结合 60 年理想嵌套图、1980–2040 真实年份对照图与五轮康波演进图，讲清技术革命驱动、四周期共振机制以及这一宏观框架的现实边界。</summary>
+    <title>图解康波周期与四周期嵌套</title>
+    <updated>2026-12-25T13:52:45.897Z</updated>
+  </entry>
   <entry>
     <author>
       <name>fenix</name>
@@ -300,20 +314,5 @@
     <summary>分析 Linux 内核 IPv4 TCP 握手阶段的释放后使用竞态漏洞（CVE-2026-98432）：ip_options_rcu 指针移交路径、触发条件、修复情况与临时缓解边界。</summary>
     <title>TCP 握手里被提前释放的 IP 选项</title>
     <updated>2026-12-24T06:11:13.693Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>fenix</name>
-    </author>
-    <category term="AI" scheme="https://fenixc9.github.io/categories/AI/"/>
-    <category term="AI" scheme="https://fenixc9.github.io/tags/AI/"/>
-    <category term="密码学" scheme="https://fenixc9.github.io/tags/%E5%AF%86%E7%A0%81%E5%AD%A6/"/>
-    <category term="推理系统" scheme="https://fenixc9.github.io/tags/%E6%8E%A8%E7%90%86%E7%B3%BB%E7%BB%9F/"/>
-    <id>https://fenixc9.github.io/flashprove-verifiable-inference/</id>
-    <link href="https://fenixc9.github.io/flashprove-verifiable-inference/"/>
-    <published>2026-11-03T15:56:26.000Z</published>
-    <summary>Anthropic 的 FlashProve 让模型提供方证明指定权重产生了某个推理结果。本文介绍验证流程、信任边界、官方实验和当前限制。</summary>
-    <title>FlashProve 如何用零知识证明验证大模型推理</title>
-    <updated>2026-12-24T06:11:13.690Z</updated>
   </entry>
 </feed>

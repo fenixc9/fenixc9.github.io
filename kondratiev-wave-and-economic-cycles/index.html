@@ -1,0 +1,895 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/favicon.png">
+  <link rel="icon" href="/img/favicon.png">
+  
+    <link rel="canonical" href="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/"/>
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="author" content="fenix">
+  <meta name="keywords" content="AI Infra,Kubernetes,GPU调度,Agent,Rust,分布式系统">
+  
+    <meta name="description" content="从 50–60 年的康波周期出发，结合 60 年理想嵌套图、1980–2040 真实年份对照图与五轮康波演进图，讲清技术革命驱动、四周期共振机制以及这一宏观框架的现实边界。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="图解康波周期与四周期嵌套">
+<meta property="og:url" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/index.html">
+<meta property="og:site_name" content="ByteDrift">
+<meta property="og:description" content="从 50–60 年的康波周期出发，结合 60 年理想嵌套图、1980–2040 真实年份对照图与五轮康波演进图，讲清技术革命驱动、四周期共振机制以及这一宏观框架的现实边界。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/five-kondratiev-waves.webp">
+<meta property="og:image" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/four-cycles-nested-60y.webp">
+<meta property="og:image" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/real-years-1980-2040.webp">
+<meta property="article:published_time" content="2026-12-25T13:55:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T13:52:45.897Z">
+<meta property="article:author" content="fenix">
+<meta property="article:tag" content="宏观周期">
+<meta property="article:tag" content="经济学">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/five-kondratiev-waves.webp">
+  
+  
+  
+  <title>图解康波周期与四周期嵌套 · ByteDrift</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"fenixc9.github.io","root":"/","version":"1.9.9","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":true,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":2,"color":"#397264","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":false,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":true,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":false};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ByteDrift" type="application/atom+xml">
+</head>
+
+
+<body>
+  
+
+  <header>
+    <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>ByteDrift</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="site-heading ">
+  
+    <p class="eyebrow">技术笔记</p>
+    <h1>图解康波周期与四周期嵌套</h1>
+    
+      <div class="reading-meta">
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-25 21:55" pubdate>
+          2026年12月25日
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.8k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          11 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+</div>
+    
+  
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">图解康波周期与四周期嵌套</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>在宏观经济与资产配置的讨论里，“康波周期”是一个高频词。它的全称是<strong>康德拉季耶夫周期（Kondratiev Wave，简称 K-Wave）</strong>，指的是资本主义经济中一种长达 50 至 60 年的长期波动规律。</p>
+<p>和日常新闻里常看到的季度 GDP、月度 PMI 起伏不同，康波关注的是半个世纪尺度的技术更替与产业迁移；但现实中的经济体感，又从来不是单一条长波决定的，而是长波与房地产、设备投资、企业库存等中短周期叠加嵌套的结果。本文用三张图把康波周期的来源、四个阶段、四周期嵌套机制，以及 1980 至 2040 年的真实年份对照一次讲清楚。</p>
+<span id="more"></span>
+
+<h2 id="康波周期从何而来"><a href="#康波周期从何而来" class="headerlink" title="康波周期从何而来"></a>康波周期从何而来</h2><p>20 世纪 20 年代，苏联经济学家尼古拉·康德拉季耶夫整理了英、法、美等主要资本主义国家近 140 年的物价、利率、工资、产出与外贸数据，发现这些指标背后存在一种持续约 50 至 60 年的长期循环。</p>
+<p>真正把这套经验观察上升为动力学解释的，是奥地利裔经济学家约瑟夫·熊彼特（Joseph Schumpeter）。他在 1939 年的《经济周期》中提出，驱动长波的核心引擎不是货币供应或偶然冲击，而是<strong>重大技术创新与“创造性破坏”</strong>。一项足以重塑全社会生产方式的通用目的技术（General Purpose Technology，GPT），从基础科学突破、商业化落地、基础设施大规模铺开，到渗透率见顶、产能过剩、红利耗尽，大约恰好走过半个世纪。每一轮康波，本质上就是一次技术革命从兴起到衰老的全过程。</p>
+<p>在国内投资界，前中信建投首席经济学家周金涛凭借“人生发财靠康波”的概括让这一理论广为人知。这句话的本意并不是鼓吹宿命论，而是提醒：个人一生的财富积累窗口大多覆盖一到两轮长波，看清自己身处哪一段时代浪潮，往往比在逆风里盲目加杠杆更重要。</p>
+<h2 id="一个康波的四个阶段"><a href="#一个康波的四个阶段" class="headerlink" title="一个康波的四个阶段"></a>一个康波的四个阶段</h2><p>按照熊彼特与后续长波学者的经典划分，一轮完整的康波通常分为四个阶段，也常被比喻为宏观经济的“春夏秋冬”。</p>
+<table>
+<thead>
+<tr>
+<th align="left">阶段</th>
+<th align="left">季节比喻</th>
+<th align="left">大致时长</th>
+<th align="left">核心经济特征</th>
+<th align="left">典型资产与市场表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>繁荣期</strong></td>
+<td align="left">春 &#x2F; 夏</td>
+<td align="left">15–20 年</td>
+<td align="left">核心新技术完成商业化并迅速扩散，全要素生产率跃升，新产业爆发</td>
+<td align="left">经济高增长、低通胀；科技成长股与权益资产表现突出</td>
+</tr>
+<tr>
+<td align="left"><strong>衰退期</strong></td>
+<td align="left">秋</td>
+<td align="left">约 10 年</td>
+<td align="left">技术红利边际递减，产能开始过剩，实体回报率下滑，资源与能源瓶颈显现</td>
+<td align="left">增速换挡、滞胀风险抬头；大宗商品往往出现超级牛市</td>
+</tr>
+<tr>
+<td align="left"><strong>萧条期</strong></td>
+<td align="left">冬</td>
+<td align="left">10–15 年</td>
+<td align="left">旧增长引擎熄火、新引擎尚未接棒；债务出清、泡沫破裂与地缘摩擦频发</td>
+<td align="left">资产价格剧烈出清；现金、黄金与高信用国债等避险资产相对占优</td>
+</tr>
+<tr>
+<td align="left"><strong>回升期</strong></td>
+<td align="left">冬末 &#x2F; 早春</td>
+<td align="left">约 10 年</td>
+<td align="left">过剩产能与坏账出清完毕，下一代核心技术开始商业落地，新基建启动</td>
+<td align="left">经济企稳修复，新产业萌芽，为下一轮繁荣蓄力</td>
+</tr>
+</tbody></table>
+<p>需要注意的一点是，<strong>萧条期并非毫无价值的停滞期</strong>。历史上几乎所有改变世界的颠覆性技术，都是在上一轮长波的萧条底部完成关键成本下降与工程验证的——旧秩序松动，反而为新范式腾出了资本、人才和制度空间。</p>
+<h2 id="历史上的五轮康波与第六轮展望"><a href="#历史上的五轮康波与第六轮展望" class="headerlink" title="历史上的五轮康波与第六轮展望"></a>历史上的五轮康波与第六轮展望</h2><p>从 18 世纪末第一次工业革命算起，主流周期研究一般把近 250 年的现代工业史划分为五轮已经走完或接近尾声的康波，以及正在底部孕育的第六轮。不同学者对每轮起止年份的界定通常有 5 至 10 年出入，但主导技术与大国兴衰的脉络高度一致。</p>
+<p><img src="/kondratiev-wave-and-economic-cycles/five-kondratiev-waves.webp" srcset="/img/loading.gif" lazyload alt="工业革命以来的五轮康波周期与第六轮展望"></p>
+<p><em>ByteDrift 绘制，2026-12-25。整理自熊彼特、雅各布·范杜因及主流长波研究的经典划分，起止年份为大致区间。</em></p>
+<p>纵观这五轮历史，有两条规律非常醒目：</p>
+<ol>
+<li><strong>基础设施与能源体系同步换代</strong>：从蒸汽与煤炭、铁路与钢铁、电网与石油，到光缆、互联网与数据中心，每一轮康波背后都有一整套重资产基础设施的大规模建设。</li>
+<li><strong>产业中心往往在康波交替期迁移</strong>：第三轮电力与汽车革命期间，美国在工业规模上超越英国；第五轮信息技术革命叠加全球化浪潮，美国占据科技制高点，中国则深度融入全球产业链并成长为世界制造中心。</li>
+</ol>
+<p>就当前位置而言，主流周期研究多认为全球正处于<strong>第五轮康波（IT 与互联网）的尾声</strong>与<strong>第六轮康波的孕育期</strong>交汇带：移动互联网与传统流量渗透红利已基本见顶，而人工智能、新能源与储能电网、生命科学等技术集群，正被视为下一轮 50 年长波最有可能的核心引擎。</p>
+<h2 id="四周期嵌套：为什么短周期体感截然不同"><a href="#四周期嵌套：为什么短周期体感截然不同" class="headerlink" title="四周期嵌套：为什么短周期体感截然不同"></a>四周期嵌套：为什么短周期体感截然不同</h2><p>如果现实世界里只有 50 年一轮的长波，经济曲线应该是一条极其平缓的波浪；但我们真实感受到的经济却每隔三五年就有一次明显冷暖。熊彼特给出的解释是<strong>多周期嵌套</strong>——经济波动是长、中、短多条不同频率的周期叠加合成的结果。后来学者在熊彼特“三周期”基础上补入库兹涅茨周期，构成了如今常用的<strong>四周期嵌套框架</strong>：</p>
+<ul>
+<li><strong>康波周期（50–60 年）</strong>：技术革命驱动，决定半个世纪的增长中枢与时代大势。</li>
+<li><strong>库兹涅茨周期（15–25 年）</strong>：人口代际、城镇化与房地产建设驱动，主导中长期信用扩张与房价大趋势。</li>
+<li><strong>朱格拉周期（7–10 年）</strong>：企业资本开支（CapEx）与固定资产折旧更新驱动，对应制造业产能扩张与出清。</li>
+<li><strong>基钦周期（3–4 年）</strong>：企业主动补库存与被动去库存驱动，是最短、最贴近 PMI 与股市短期景气轮动的商业周期。</li>
+</ul>
+<p><img src="/kondratiev-wave-and-economic-cycles/four-cycles-nested-60y.webp" srcset="/img/loading.gif" lazyload alt="宏观经济四周期嵌套模型与比例关系"></p>
+<p><em>ByteDrift 绘制，2026-12-25。基于熊彼特标准周期嵌套框架绘制的 60 年理想谐波示意，红线为四条分周期叠加后的合成经济波动。</em></p>
+<p>从上图可以直观看出嵌套的核心含义：大致上，<strong>1 轮康波 ≈ 3 轮库兹涅茨 ≈ 6–7 轮朱格拉 ≈ 15–18 轮基钦</strong>。红色合成曲线揭示了两个在现实中极易误判的现象：</p>
+<ul>
+<li><strong>同向共振放大极端波动</strong>：当长、中、短四条周期恰好同时上行至高位（如第 15 年附近），经济会呈现烈火烹油般的超级繁荣；当四条周期同时下行探底（如第 45 年附近），普通的库存调整就可能演变成系统性的深度危机。</li>
+<li><strong>长波位置决定短周期的弹性</strong>：同样是一轮 3–4 年的基钦补库，如果发生在康波繁荣期，往往能顺势推高通胀与盈利；但如果发生在康波萧条期，即便库存周期或设备周期阶段性抬头，红色合成曲线也大多只是趋势线下方的一次“弱反弹”。反之，康波繁荣期里的短周期衰退，通常也比萧条期里的衰退温和得多。</li>
+</ul>
+<h2 id="把横轴放回真实年份：1980–2040-对照"><a href="#把横轴放回真实年份：1980–2040-对照" class="headerlink" title="把横轴放回真实年份：1980–2040 对照"></a>把横轴放回真实年份：1980–2040 对照</h2><p>抽象的“第 0 年到第 60 年”有助于理解叠加原理，但要检验这套框架的解释力，还是得落回真实历史年份。下面这张图以**第五轮康波（IT 与互联网）**为主轴，把四条周期按近四十余年较公认的主要低谷做了理想化校准，并在 2026 年右侧以虚线延伸至 2040 年作为节奏示意。</p>
+<p><img src="/kondratiev-wave-and-economic-cycles/real-years-1980-2040.webp" srcset="/img/loading.gif" lazyload alt="第五轮康波与四周期真实年份对照（1980–2040）"></p>
+<p><em>ByteDrift 绘制，2026-12-25。实线区（1980–2026）按各周期主要历史低谷校准（康波 1978&#x2F;2028、库兹涅茨 1992&#x2F;2010、朱格拉 1982&#x2F;1991&#x2F;2001&#x2F;2009&#x2F;2019、基钦 2009&#x2F;2013&#x2F;2016&#x2F;2020&#x2F;2023.7）；虚线区（2026–2040）仅作周期节奏推演示意，并非精确预测或原始 GDP 数据。</em></p>
+<p>把几个标志性年份对照进图中，能更清楚地看出多周期叠加如何塑造历史体感：</p>
+<ul>
+<li><strong>1982 年（走出滞胀）</strong>：美联储沃尔克高利率遏制了 1970 年代滞胀，朱格拉与康波低位共振后开启回升，个人电脑（PC）走入商业化，为第五轮康波奠基。</li>
+<li><strong>1991–2004 年（繁荣黄金期）</strong>：冷战结束叠加互联网爆发与 2001 年中国加入 WTO，虽然 2000 年前后经历了科网泡沫破灭这一朱格拉级别的剧烈回调，但因为正处康波强繁荣段，全球经济很快重拾扩张。</li>
+<li><strong>2008–2009 年（衰退期的多周期共振）</strong>：康波已见顶转入衰退，恰好撞上美国房地产（库兹涅茨）与设备投资（朱格拉）、库存（基钦）同步下行，演变为二战后最严重的全球金融危机；随后各国靠大规模量化宽松（QE）托住底线，加上移动互联网带来结构性红利，才让衰退后半段没有立刻滑入全面通缩。</li>
+<li><strong>2015–2026 年（萧条出清与新旧动能切换）</strong>：大宗商品在 2015 年见底后，全球逐步进入存量博弈、贸易摩擦加剧的阶段；2020 年疫情打断供应链并引发 2021 年剧烈补库，随后 2022–2025 年高通胀与高利率加速出清传统地产与高杠杆部门。站在 2026 年往外看，传统增长引擎仍在消化调整，而 AI 算力与能源基建领域的资本开支，正像历次康波底部那样提前萌动。</li>
+</ul>
+<h2 id="必须正视的理论局限"><a href="#必须正视的理论局限" class="headerlink" title="必须正视的理论局限"></a>必须正视的理论局限</h2><p>把康波和四周期嵌套画成平滑的谐波曲线，视觉上非常整齐，但现代主流宏观经济学对康波理论一直持审慎态度。在把这套框架用于思考现实问题时，至少要记住三条边界：</p>
+<ol>
+<li><strong>历史样本量极小</strong>：从 1780 年代算起，人类满打满算只经历过五轮康波。在统计学上，仅有 5 个观测样本远远不足以证明“50–60 年”是一条严格必然的规律；部分经济史学者甚至认为所谓长波只是几次重大随机技术冲击与战争冲击的巧合叠加。</li>
+<li><strong>起止年份存在事后解释空间</strong>：同一段历史，不同研究者的划分能差出 5 到 10 年（比如第五轮康波究竟从 1982 年还是 1991 年算起，2008 年算繁荣终点还是衰退中继）。一旦允许事后微调拐点，理论就很容易变得“永远正确却无法事前证伪”。</li>
+<li><strong>政策干预与外生冲击会扭曲节奏</strong>：19 世纪的金本位时代没有现代意义上的逆周期央行；而 2008 年与 2020 年两次危机都证明，大规模货币与财政干预能够显著熨平跌幅、拉长出清时间，战争、疫情与地缘脱钩也会瞬间改写原本的周期斜率。</li>
+</ol>
+<p>因此，康波周期和四周期嵌套最稳妥的用法，是把它们当成一套<strong>拉长视角的宏观坐标系</strong>：用来识别技术革命处于什么阶段、判断当下的波动属于短期库存起伏还是长周期换挡，而不是拿着一张正弦图去机械倒推某一年必然抄底或逃顶。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E7%BB%8F%E6%B5%8E%E5%AD%A6/" class="category-chain-item">经济学</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E7%BB%8F%E6%B5%8E%E5%AD%A6/" class="print-no-link">#经济学</a>
+      
+        <a href="/tags/%E5%AE%8F%E8%A7%82%E5%91%A8%E6%9C%9F/" class="print-no-link">#宏观周期</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>图解康波周期与四周期嵌套</div>
+      <div>https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>fenix</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月25日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-cc-nc"></i>
+                  </span>
+                </a>
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-cc-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/deepseek-3fs-vnext-and-agent-sandbox/" title="DeepSeek 3FS vnext 架构与 Agent 沙箱适配">
+                        <span class="hidden-mobile">DeepSeek 3FS vnext 架构与 Agent 沙箱适配</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <div class="footer-links"> <a href="https://github.com/fenixc9" target="_blank" rel="noopener">GitHub</a> <span class="footer-sep">·</span> <a href="mailto:fenixlh693@gmail.com">fenixlh693@gmail.com</a> <span class="footer-sep">·</span> <a href="/atom.xml" target="_blank" rel="noopener">RSS</a> </div> <div class="footer-powered"> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <span>/</span> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> </div> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    
+      <script  src="/js/img-lazyload.js" ></script>
+    
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
