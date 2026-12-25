@@ -30,7 +30,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://fenixc9.github.io/kondratiev-wave-and-economic-cycles/five-kondratiev-waves.webp">
 <meta property="article:published_time" content="2026-12-25T13:55:00.000Z">
-<meta property="article:modified_time" content="2026-12-25T14:22:49.441Z">
+<meta property="article:modified_time" content="2026-12-25T14:26:40.957Z">
 <meta property="article:author" content="fenix">
 <meta property="article:tag" content="宏观周期">
 <meta property="article:tag" content="经济学">
@@ -335,7 +335,7 @@
         
         
         
-          38 分钟
+          40 分钟
         
       </span>
     
@@ -472,27 +472,43 @@
 .kw-line-dot { width: 14px; height: 3px; border-radius: 2px; flex-shrink: 0; display: inline-block; }
 .kw-mini-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
 .kw-readout {
-  display: flex; flex-direction: column; gap: 6px;
-  padding: 9px 12px; margin-bottom: 10px; border-radius: 8px;
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 10px 12px; margin-bottom: 10px; border-radius: 8px;
   background: var(--button-bg-color, #f0f1eb);
   font-size: 12px; color: var(--sec-text-color, #727970);
+  font-variant-numeric: tabular-nums;
 }
-.kw-readout-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.kw-readout-meta {
+  display: grid;
+  grid-template-columns: 134px 160px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.kw-readout-cycles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px 10px;
+}
 .kw-readout strong { color: var(--text-color, #242b28); font-weight: 600; }
-.kw-readout-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.kw-readout-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; min-width: 0; }
 .kw-readout-ctx {
-  font-size: 12px; color: var(--text-color, #242b28);
+  font-size: 12px; line-height: 1.55; min-height: 3.15em;
+  color: var(--text-color, #242b28);
   padding-top: 6px; border-top: 1px dashed var(--line-color, #e4e6de);
 }
 .kw-badge {
-  display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; padding: 1px 8px; border-radius: 999px;
   background: var(--body-bg-color, #faf9f6);
   border: 1px solid var(--line-color, #e4e6de);
   color: var(--text-color, #242b28); font-weight: 600; font-size: 11.5px;
+  white-space: nowrap;
 }
 .kw-badge-proj {
   display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
   background: var(--post-link-color, #397264); color: #fff; font-size: 10.5px; font-weight: 600;
+  margin-left: 2px;
 }
 .kw-svg-wrap { width: 100%; overflow: hidden; }
 .kw-svg-wrap svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
@@ -525,6 +541,10 @@
 .kw-wave.hidden { opacity: 0 !important; }
 @media (max-width: 600px) {
   .kw-widget { padding: 12px; }
+  .kw-readout-meta { grid-template-columns: 120px 1fr; gap: 6px 8px; }
+  .kw-readout-meta .kw-readout-feel { grid-column: 1 / -1; }
+  .kw-readout-cycles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kw-readout-ctx { min-height: 4.8em; }
   .kw-ratio-row { grid-template-columns: 1fr; gap: 3px; }
   .kw-ratio-cnt { text-align: left; }
 }
@@ -542,14 +562,16 @@
     <button type="button" class="kw-pill" data-key="c" style="--pill-c:var(--kw-c)"><span class="kw-dot" style="background:var(--kw-c)"></span>基钦 · 3.5年（紫）</button>
   </div>
   <div class="kw-readout">
-    <div class="kw-readout-top">
+    <div class="kw-readout-meta">
       <span class="kw-badge" data-r="phase">繁荣期（春/夏）</span>
       <span class="kw-readout-item">位置：<strong data-r="year">第 15.0 年</strong></span>
+      <span class="kw-readout-item kw-readout-feel"><span class="kw-mini-dot" style="background:var(--kw-sum)"></span>体感：<strong data-r="state">—</strong></span>
+    </div>
+    <div class="kw-readout-cycles">
       <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-k)"></span>康波：<strong data-r="k">—</strong></span>
       <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-z)"></span>库兹涅茨：<strong data-r="z">—</strong></span>
       <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-j)"></span>朱格拉：<strong data-r="j">—</strong></span>
       <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-c)"></span>基钦：<strong data-r="c">—</strong></span>
-      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-sum)"></span>体感：<strong data-r="state">—</strong></span>
     </div>
   </div>
   <div class="kw-svg-wrap"><svg data-svg="1" viewBox="0 0 860 320" role="img" aria-label="60年宏观经济四周期嵌套交互图"></svg></div>
@@ -586,14 +608,16 @@
     <button type="button" class="kw-pill" data-key="c" style="--pill-c:var(--kw-c)"><span class="kw-dot" style="background:var(--kw-c)"></span>基钦 · 3.5年（紫）</button>
   </div>
   <div class="kw-readout">
-    <div class="kw-readout-top">
+    <div class="kw-readout-meta">
       <span class="kw-badge" data-r="phase">第5轮 · 萧条期</span>
-      <span class="kw-readout-item">年份：<strong data-r="year">2026 年</strong> <span class="kw-badge-proj" data-r="tag" style="display:none">推演区</span></span>
+      <span class="kw-readout-item">年份：<strong data-r="year">2026 年</strong><span class="kw-badge-proj" data-r="tag" style="visibility:hidden">推演</span></span>
+      <span class="kw-readout-item kw-readout-feel"><span class="kw-mini-dot" style="background:var(--kw-sum)"></span>合成：<strong data-r="state">—</strong></span>
+    </div>
+    <div class="kw-readout-cycles">
       <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-k)"></span>康波：<strong data-r="k">—</strong></span>
       <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-z)"></span>地产：<strong data-r="z">—</strong></span>
       <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-j)"></span>设备：<strong data-r="j">—</strong></span>
       <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-c)"></span>库存：<strong data-r="c">—</strong></span>
-      <span class="kw-readout-item"><span class="kw-mini-dot" style="background:var(--kw-sum)"></span>合成：<strong data-r="state">—</strong></span>
     </div>
     <div class="kw-readout-ctx" data-r="ctx">—</div>
   </div>
@@ -866,7 +890,7 @@
       var p = phases.find(function (ph) { return yr >= ph.s && yr <= ph.e; }) || phases[0];
       root.querySelector("[data-r='phase']").textContent = (yr >= 2028 ? "" : "第5轮 · ") + p.t;
       root.querySelector("[data-r='year']").textContent = Math.round(yr) + " 年";
-      root.querySelector("[data-r='tag']").style.display = yr > NOW ? "inline-flex" : "none";
+      root.querySelector("[data-r='tag']").style.visibility = yr > NOW ? "visible" : "hidden";
       root.querySelector("[data-r='k']").textContent = (v.k >= 0 ? "高位" : "低位") + dirText(d.k);
       root.querySelector("[data-r='z']").textContent = dirText(d.z);
       root.querySelector("[data-r='j']").textContent = dirText(d.j);
